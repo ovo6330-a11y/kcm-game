@@ -27,11 +27,14 @@
     .felt-table { background: radial-gradient(circle at center, #15803d 0%, #14532d 100%); border: 4px solid #78350f; box-shadow: inset 0 4px 16px rgba(0,0,0,0.45); }
     .wood-board { background: linear-gradient(135deg, #f3d098 0%, #d9a05b 100%); border: 4px solid #78350f; box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
     .easel-canvas { background: #fffbeb; border: 4px solid #92400e; box-shadow: 0 6px 16px rgba(0,0,0,0.18); }
-    .rummi-tile { background: #fffdf7; border: 1.5px solid #cbd5e1; border-bottom: 3px solid #94a3b8; transition: transform 0.12s; }
-    .rummi-tile-selected { transform: translateY(-6px); border-color: #4f46e5; box-shadow: 0 4px 10px rgba(79,70,229,0.35); }
+    .rummi-tile { background: linear-gradient(180deg, #ffffff 0%, #fef9e7 100%); border: 1.5px solid #cbd5e1; border-bottom: 4px solid #94a3b8; transition: transform 0.14s ease, box-shadow 0.14s ease; }
+    .rummi-tile:hover { transform: translateY(-3px); }
+    .rummi-tile-selected { transform: translateY(-8px) scale(1.04) !important; border-color: #4f46e5; box-shadow: 0 8px 16px rgba(79,70,229,0.4); }
     .active-turn-seat { border-color: #f59e0b !important; background: #fffbeb !important; transform: scale(1.03); }
     .speech-bubble { background: #1e293b; color: #ffffff; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
     .speech-bubble::after { content: ''; position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%); border-width: 5px 5px 0; border-style: solid; border-color: #1e293b transparent transparent; }
+    .marble-tile-glow { animation: marblePulse 1.2s infinite alternate; }
+    @keyframes marblePulse { from { box-shadow: 0 0 0 0 rgba(245,158,11,0.55); } to { box-shadow: 0 0 12px 2px rgba(245,158,11,0.85); } }
     @keyframes pulseUrgent { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
     .timer-urgent { animation: pulseUrgent 0.6s infinite; background: #ef4444 !important; }
     ::-webkit-scrollbar { width: 5px; height: 5px; }
@@ -253,7 +256,11 @@
       </div>
 
       <!-- 3D ARCADE CONTROLS -->
-      <div id="arcadeControlsContainer" class="md:col-span-7 hidden flex items-center justify-end gap-3">
+      <div id="arcadeControlsContainer" class="md:col-span-7 hidden flex flex-wrap items-center justify-end gap-2">
+        <div id="crossySideButtons" class="hidden flex items-center gap-1.5">
+          <button onclick="handleCrossyMove(-1, event)" class="btn-3d-blue px-4 py-4 rounded-2xl font-game text-lg shadow-xl">◀ 좌</button>
+          <button onclick="handleCrossyMove(1, event)" class="btn-3d-blue px-4 py-4 rounded-2xl font-game text-lg shadow-xl">우 ▶</button>
+        </div>
         <button id="btnActionSecondary" onclick="handleSecondaryInput(event)" class="hidden btn-3d-blue px-5 py-4 rounded-2xl flex flex-col items-center shadow-xl">
           <span id="btnSecondaryLabel" class="font-game text-lg">방향전환</span>
           <span id="btnSecondarySub" class="text-[10px] font-bold opacity-90">Shift / ← →</span>
@@ -365,7 +372,7 @@
     const GAME_MODES = {
       bluemarble: { id: 'bluemarble', name: '모두의마블 로열', icon: '🎲', badge: '보드게임', cat: 'BOARD', stageType: 'party', metricLabel: '보유 자산', unit: '만', pressureLabel: '턴 제한', desc: '별장·호텔·랜드마크 건설, 인수(M&A), 황금열쇠, 세계여행/무인도까지!' },
       yut: { id: 'yut', name: '전통 윷놀이', icon: '🥢', badge: '전통보드', cat: 'BOARD', stageType: 'party', metricLabel: '완주 말', unit: '개', pressureLabel: '턴 제한', desc: '도·개·걸·윷·모와 지름길·말 잡기·업기 규칙의 짜릿한 한 판!' },
-      rummikub: { id: 'rummikub', name: '카카오 루미큐브', icon: '🧩', badge: '전략타일', cat: 'BOARD', stageType: 'party', metricLabel: '등록 세트', unit: '세트', pressureLabel: '턴 제한', desc: '색깔/숫자 정렬, 조커 활용, 그룹/런 세트 등록 및 테이블 타일 재조합!' },
+      rummikub: { id: 'rummikub', name: '루미큐브', icon: '🧩', badge: '전략타일', cat: 'BOARD', stageType: 'party', metricLabel: '등록 세트', unit: '세트', pressureLabel: '턴 제한', desc: '색깔/숫자 정렬, 조커 활용, 그룹/런 세트 등록 및 테이블 타일 재조합!' },
       onecard: { id: 'onecard', name: '원카드 로열', icon: '🃏', badge: '카드대전', cat: 'BOARD', stageType: 'party', metricLabel: '남은 패', unit: '장', pressureLabel: '턴 제한', desc: '+2/+4 공격 누적, 스킵·리버스·와일드 색상 지정으로 손패를 털어내세요!' },
       omok: { id: 'omok', name: '배틀 오목', icon: '⚫', badge: '수싸움', cat: 'BOARD', stageType: 'party', metricLabel: '승리수', unit: '승', pressureLabel: '착수 제한', desc: '가로·세로·대각선 5목을 먼저 완성하는 전략 보드 대결!' },
       catchmind: { id: 'catchmind', name: '캐치마인드', icon: '🎨', badge: '그림퀴즈', cat: 'DRAW', stageType: 'party', metricLabel: '점수', unit: '점', pressureLabel: '라운드', desc: '이젤에 제시어를 그리고 채팅창으로 정답을 가장 먼저 맞히세요!' },
@@ -377,10 +384,10 @@
       wordquiz: { id: 'wordquiz', name: '스피드 낱말퀴즈', icon: '💡', badge: '퀴즈배틀', cat: 'WORD', stageType: 'party', metricLabel: '퀴즈점수', unit: '점', pressureLabel: '문제 시간', desc: '초성과 힌트를 보고 가장 빠르게 정답 단어를 맞히세요!' },
       wordchain: { id: 'wordchain', name: '끝말잇기 서바이벌', icon: '🔤', badge: '단어배틀', cat: 'WORD', stageType: 'party', metricLabel: '성공수', unit: '회', pressureLabel: '턴 제한', desc: '앞사람 단어의 끝 글자로 이어지는 단어를 제한시간 내에 입력하세요!' },
       futures: { id: 'futures', name: '코인 선물거래소', icon: '📈', badge: '실시간투자', cat: 'WORD', stageType: 'party', metricLabel: '평가자산', unit: '$', pressureLabel: '시드 건전도', desc: '4종 코인 LONG/SHORT 레버리지 거래! 마진 0$ 도달 시 청산/파산!' },
-      stairs: { id: 'stairs', name: '무한의 계단 3D', icon: '🪜', badge: '3D액션', cat: '3D', stageType: '3d', metricLabel: '오른 계단', unit: '칸', pressureLabel: '스태미나', desc: '계단 방향에 맞춰 오르며 스태미나를 유지하세요!', primaryBtn: ['오르기', 'Space / ↑'], secondaryBtn: ['방향전환', 'Shift / ←→'] },
-      crossy: { id: 'crossy', name: '크로시 로드 3D', icon: '🚦', badge: '3D회피', cat: '3D', stageType: '3d', metricLabel: '전진 레인', unit: '칸', pressureLabel: '추격 라인', desc: '차선을 피해 앞으로 전진하고 뒤쪽 추격 라인을 피하세요!', primaryBtn: ['앞으로', 'Space / ↑'], secondaryBtn: ['좌/우 이동', '← / →'] },
-      skyjump: { id: 'skyjump', name: '스카이 점프 3D', icon: '☁️', badge: '3D점프', cat: '3D', stageType: '3d', metricLabel: '도달 고도', unit: 'm', pressureLabel: '상승 안전선', desc: '2단 점프로 구름 발판을 밟으며 하늘 높이 올라가세요!', primaryBtn: ['2단 점프', 'Space / ↑'], secondaryBtn: null },
-      flappy: { id: 'flappy', name: '플래피 윙 3D', icon: '🕊️', badge: '3D비행', cat: '3D', stageType: '3d', metricLabel: '통과 파이프', unit: '개', pressureLabel: '비행 고도', desc: '날갯짓 타이밍을 맞춰 파이프 틈새를 통과하세요!', primaryBtn: ['날갯짓', 'Space / ↑'], secondaryBtn: null },
+      stairs: { id: 'stairs', name: '무한의 계단 3D', icon: '🪜', badge: '3D액션', cat: '3D', stageType: '3d', metricLabel: '오른 계단', unit: '칸', pressureLabel: '스태미나', desc: '내 3D 캐릭터로 계단 방향에 맞춰 오르며 스태미나를 유지하세요!', primaryBtn: ['오르기', 'Space / ↑'], secondaryBtn: ['방향전환', 'Shift / ← →'] },
+      crossy: { id: 'crossy', name: '크로시 로드 3D', icon: '🚦', badge: '3D회피', cat: '3D', stageType: '3d', metricLabel: '전진 레인', unit: '칸', pressureLabel: '추격 라인', desc: '내 3D 캐릭터로 차선을 피해 전진하고 추격 라인을 피하세요!', primaryBtn: ['앞으로', 'Space / ↑'], secondaryBtn: ['랜덤 좌/우', 'Shift'] },
+      skyjump: { id: 'skyjump', name: '스카이 점프 3D', icon: '☁️', badge: '3D점프', cat: '3D', stageType: '3d', metricLabel: '도달 고도', unit: 'm', pressureLabel: '상승 안전선', desc: '내 3D 캐릭터로 2단 점프하며 구름 발판을 밟아 높이 올라가세요!', primaryBtn: ['2단 점프', 'Space / ↑'], secondaryBtn: null },
+      flappy: { id: 'flappy', name: '플래피 윙 3D', icon: '🕊️', badge: '3D비행', cat: '3D', stageType: '3d', metricLabel: '통과 파이프', unit: '개', pressureLabel: '비행 고도', desc: '내 3D 캐릭터로 날갯짓 타이밍을 맞춰 파이프 틈새를 통과하세요!', primaryBtn: ['날갯짓', 'Space / ↑'], secondaryBtn: null },
       stack: { id: 'stack', name: '스택 타워 3D', icon: '🏗️', badge: '3D타이밍', cat: '3D', stageType: '3d', metricLabel: '타워 점수', unit: '점', pressureLabel: '턴 제한', desc: '움직이는 블록을 정확히 쌓아 최고층 타워를 완성하세요!', primaryBtn: ['블록 투하', 'Space / ↑'], secondaryBtn: null }
     };
 
@@ -936,6 +943,9 @@
       else NetPeer.sendToHost({ type: 'OUTFIT_UPDATE', playerId: AppState.myId, outfit: u.outfit });
       renderLobbyUI();
       if (AppState.screen === 'game') updateInGameHud();
+      if (AppState.game.running && GAME_MODES[AppState.room.selectedMode]?.stageType === '3d') {
+        ThreeWorld.rebuildPlayerMesh(AppState.myId);
+      }
     }
 
     function enterLobbyAfterAuth() {
@@ -1257,87 +1267,105 @@
         const { charObj, hatObj, auraObj } = getOutfitInfo(player.outfit);
         const root = new THREE.Group();
         const bodyColor = new THREE.Color(charObj.colorHex);
-        const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.38, metalness: 0.1 });
+        const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.35, metalness: 0.12 });
+        const limbMat = new THREE.MeshStandardMaterial({ color: bodyColor.clone().multiplyScalar(0.82), roughness: 0.45 });
 
-        const body = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.9, 0.85), bodyMat);
-        body.position.y = 0.45;
-        body.castShadow = true;
-        root.add(body);
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.56, 0.62), bodyMat);
+        torso.position.y = 0.44;
+        torso.castShadow = true;
+        root.add(torso);
+
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.62, 0.78), bodyMat);
+        head.position.y = 0.96;
+        head.castShadow = true;
+        root.add(head);
+
+        const legL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, 0.34), limbMat);
+        const legR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, 0.34), limbMat);
+        legL.position.set(-0.22, 0.1, 0.04);
+        legR.position.set(0.22, 0.1, 0.04);
+        root.add(legL, legR);
+
+        const armL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.36, 0.22), limbMat);
+        const armR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.36, 0.22), limbMat);
+        armL.position.set(-0.5, 0.46, 0);
+        armR.position.set(0.5, 0.46, 0);
+        root.add(armL, armR);
 
         const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
         const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.08), eyeMat);
         const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.08), eyeMat);
-        eyeL.position.set(-0.2, 0.56, 0.43);
-        eyeR.position.set(0.2, 0.56, 0.43);
+        eyeL.position.set(-0.2, 1.0, 0.4);
+        eyeR.position.set(0.2, 1.0, 0.4);
         root.add(eyeL, eyeR);
 
         const accentMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
         if (charObj.earType === 'cat' || charObj.earType === 'dragon') {
-          const earGeo = new THREE.ConeGeometry(0.16, 0.34, 4);
+          const earGeo = new THREE.ConeGeometry(0.16, 0.36, 4);
           const eL = new THREE.Mesh(earGeo, bodyMat);
           const eR = new THREE.Mesh(earGeo, bodyMat);
-          eL.position.set(-0.25, 1.02, 0);
-          eR.position.set(0.25, 1.02, 0);
+          eL.position.set(-0.25, 1.42, 0);
+          eR.position.set(0.25, 1.42, 0);
           root.add(eL, eR);
         } else if (charObj.earType === 'rabbit') {
-          const earGeo = new THREE.BoxGeometry(0.14, 0.48, 0.12);
+          const earGeo = new THREE.BoxGeometry(0.14, 0.52, 0.12);
           const eL = new THREE.Mesh(earGeo, accentMat);
           const eR = new THREE.Mesh(earGeo, accentMat);
-          eL.position.set(-0.2, 1.12, 0);
-          eR.position.set(0.2, 1.12, 0);
+          eL.position.set(-0.2, 1.5, 0);
+          eR.position.set(0.2, 1.5, 0);
           root.add(eL, eR);
         } else if (charObj.earType === 'horn') {
-          const horn = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.45, 8), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.4 }));
-          horn.position.set(0, 1.12, 0.1);
+          const horn = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.48, 8), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.4 }));
+          horn.position.set(0, 1.48, 0.1);
           root.add(horn);
         } else if (charObj.earType === 'bird') {
           const beak = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.28, 4), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
           beak.rotation.x = Math.PI / 2;
-          beak.position.set(0, 0.44, 0.52);
+          beak.position.set(0, 0.9, 0.48);
           root.add(beak);
         }
 
         if (hatObj.meshType === 'crown') {
           const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.24, 6), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xd97706, emissiveIntensity: 0.45, metalness: 0.6 }));
-          crown.position.y = 1.05;
+          crown.position.y = 1.4;
           root.add(crown);
         } else if (hatObj.meshType === 'angel') {
           const halo = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.05, 8, 20), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
           halo.rotation.x = Math.PI / 2;
-          halo.position.y = 1.24;
+          halo.position.y = 1.58;
           root.add(halo);
         } else if (hatObj.meshType === 'wizard') {
           const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.06, 12), new THREE.MeshStandardMaterial({ color: 0x312e81 }));
           const cone = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.55, 12), new THREE.MeshStandardMaterial({ color: 0x4338ca }));
-          brim.position.y = 0.96;
-          cone.position.y = 1.24;
+          brim.position.y = 1.3;
+          cone.position.y = 1.58;
           root.add(brim, cone);
         } else if (hatObj.meshType === 'ribbon') {
           const rib = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.18, 0.16), new THREE.MeshStandardMaterial({ color: 0xf43f5e }));
-          rib.position.set(0, 0.98, 0.15);
+          rib.position.set(0, 1.32, 0.15);
           root.add(rib);
         } else if (hatObj.meshType === 'glasses') {
           const glass = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.18, 0.12), new THREE.MeshStandardMaterial({ color: 0x09090b }));
-          glass.position.set(0, 0.56, 0.45);
+          glass.position.set(0, 1.0, 0.42);
           root.add(glass);
         } else if (hatObj.meshType === 'devil') {
           const dGeo = new THREE.ConeGeometry(0.11, 0.32, 6);
           const dMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, emissive: 0x9f1239 });
           const dL = new THREE.Mesh(dGeo, dMat);
           const dR = new THREE.Mesh(dGeo, dMat);
-          dL.position.set(-0.22, 1.08, 0.1);
-          dR.position.set(0.22, 1.08, 0.1);
+          dL.position.set(-0.22, 1.42, 0.1);
+          dR.position.set(0.22, 1.42, 0.1);
           root.add(dL, dR);
         } else if (hatObj.meshType === 'headset') {
           const band = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.05, 6, 16, Math.PI), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
-          band.position.y = 0.55;
+          band.position.y = 1.0;
           root.add(band);
         }
 
         if (auraObj.particleColor) {
           const ring = new THREE.Mesh(
-            new THREE.RingGeometry(0.55, 0.82, 24),
-            new THREE.MeshBasicMaterial({ color: auraObj.particleColor, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+            new THREE.RingGeometry(0.55, 0.84, 24),
+            new THREE.MeshBasicMaterial({ color: auraObj.particleColor, side: THREE.DoubleSide, transparent: true, opacity: 0.88 })
           );
           ring.rotation.x = -Math.PI / 2;
           ring.position.y = 0.04;
@@ -1345,8 +1373,33 @@
           root.add(ring);
         }
 
+        root.userData.legL = legL;
+        root.userData.legR = legR;
+        root.userData.armL = armL;
+        root.userData.armR = armR;
+        root.userData.hopAnim = 0;
+
         this.actorsGroup.add(root);
         return root;
+      },
+
+      rebuildPlayerMesh(playerId) {
+        const st = this.modeState;
+        const p = AppState.room.players.find(pl => pl.id === playerId);
+        if (!st || !st.actors || !st.actors[playerId] || !p) return;
+        const oldAct = st.actors[playerId];
+        const prevPos = oldAct.mesh.position.clone();
+        const prevRotY = oldAct.mesh.rotation.y;
+        this.actorsGroup.remove(oldAct.mesh);
+        const freshMesh = this.buildCharacterMesh(p);
+        freshMesh.position.copy(prevPos);
+        freshMesh.rotation.y = prevRotY;
+        oldAct.mesh = freshMesh;
+      },
+
+      triggerCharacterHop(act) {
+        if (!act || !act.mesh) return;
+        act.mesh.userData.hopAnim = 1.0;
       },
 
       start3DMode(modeId, players) {
@@ -1405,6 +1458,7 @@
         act.stepIdx++;
         act.timer = Math.min(1.0, act.timer + 0.16);
         act.mesh.position.set(nextStep.x, nextStep.y + 0.2, act.mesh.position.z);
+        this.triggerCharacterHop(act);
         p.score = act.stepIdx;
         if (playerId === AppState.myId) {
           SoundEngine.sfxStep();
@@ -1477,6 +1531,7 @@
         act.gx = Math.max(-7, Math.min(7, act.gx + dx));
         act.gz = Math.max(0, act.gz + dz);
         act.mesh.position.set(act.gx * 1.2, 0.15, -act.gz * 1.4);
+        this.triggerCharacterHop(act);
         if (act.gz > p.score) p.score = act.gz;
         if (playerId === AppState.myId) {
           SoundEngine.sfxStep();
@@ -1517,6 +1572,7 @@
         if (!p || !p.alive || !act || act.jumpsLeft <= 0) return;
         act.vy = 10.8;
         act.jumpsLeft--;
+        this.triggerCharacterHop(act);
         if (playerId === AppState.myId) SoundEngine.sfxStep();
       },
 
@@ -1551,6 +1607,7 @@
         const act = st.actors[playerId];
         if (!p || !p.alive || !act) return;
         act.vy = 7.4;
+        this.triggerCharacterHop(act);
         if (playerId === AppState.myId) SoundEngine.sfxStep();
       },
 
@@ -1618,6 +1675,7 @@
         placed.position.set(newX, levelY, newZ);
         this.stageGroup.add(placed);
         st.stackBlocks.push({ x: newX, z: newZ, w: newW, d: newD });
+        this.triggerCharacterHop(st.actors[curP.id]);
 
         curP.score += isPerfect ? 2 : 1;
         if (curP.id === AppState.myId) {
@@ -1672,14 +1730,35 @@
         }
       },
 
+      updateCharacterAnimations(act, dt) {
+        if (!act || !act.mesh) return;
+        const u = act.mesh.userData;
+        if (u.auraRing) u.auraRing.rotation.z += dt * 3.5;
+        if (u.hopAnim > 0) {
+          u.hopAnim = Math.max(0, u.hopAnim - dt * 4.5);
+          const lift = Math.sin(u.hopAnim * Math.PI) * 0.28;
+          act.mesh.position.y += lift * 0.22;
+          if (u.legL && u.legR) {
+            u.legL.rotation.x = Math.sin(u.hopAnim * Math.PI * 2) * 0.65;
+            u.legR.rotation.x = -Math.sin(u.hopAnim * Math.PI * 2) * 0.65;
+          }
+          if (u.armL && u.armR) {
+            u.armL.rotation.x = -Math.sin(u.hopAnim * Math.PI) * 0.8;
+            u.armR.rotation.x = -Math.sin(u.hopAnim * Math.PI) * 0.8;
+          }
+        } else if (u.legL && u.legR) {
+          u.legL.rotation.x *= 0.8;
+          u.legR.rotation.x *= 0.8;
+          if (u.armL && u.armR) { u.armL.rotation.x *= 0.8; u.armR.rotation.x *= 0.8; }
+        }
+      },
+
       update3D(dt) {
         const st = this.modeState;
         if (!st || !AppState.game.running || AppState.game.ended) return;
         const speed = AppState.room.speedMultiplier || 1.0;
 
-        Object.values(st.actors || {}).forEach(act => {
-          if (act.mesh?.userData?.auraRing) act.mesh.userData.auraRing.rotation.z += dt * 3.5;
-        });
+        Object.values(st.actors || {}).forEach(act => this.updateCharacterAnimations(act, dt));
 
         const focusId = AppState.game.spectatingId || AppState.myId;
 
@@ -1911,27 +1990,27 @@
         if (pState.logs.length > 5) pState.logs.pop();
       },
 
-      // --- 1) MODOO MARBLE ROYAL (0:부지, 1:별장, 2:호텔, 3:랜드마크 + 인수/특수칸) ---
+      // --- 1) MODOO MARBLE ROYAL (0:부지, 1:별장, 2:호텔, 3:랜드마크 + 인수/특수칸/독점/올림픽/블랙홀) ---
       initBlueMarble(players, speed) {
         const tiles = [
-          { name: '출발지', price: 0, tollBase: 0, type: 'start', color: '#10b981' },
-          { name: '방콕', price: 18, tollBase: 7, type: 'city', color: '#38bdf8' },
-          { name: '마닐라', price: 22, tollBase: 9, type: 'city', color: '#38bdf8' },
-          { name: '황금열쇠', price: 0, tollBase: 0, type: 'chance', color: '#facc15' },
-          { name: '무인도', price: 0, tollBase: 0, type: 'island', color: '#64748b' },
-          { name: '도쿄', price: 30, tollBase: 12, type: 'city', color: '#a855f7' },
-          { name: '상하이', price: 34, tollBase: 14, type: 'city', color: '#a855f7' },
-          { name: '파리', price: 38, tollBase: 16, type: 'city', color: '#a855f7' },
-          { name: '세계여행', price: 0, tollBase: 0, type: 'travel', color: '#f97316' },
-          { name: '런던', price: 44, tollBase: 19, type: 'city', color: '#ec4899' },
-          { name: '황금열쇠', price: 0, tollBase: 0, type: 'chance', color: '#facc15' },
-          { name: '뉴욕', price: 50, tollBase: 22, type: 'city', color: '#ec4899' },
-          { name: '국세청', price: 0, tollBase: 22, type: 'tax', color: '#ef4444' },
-          { name: '두바이', price: 56, tollBase: 25, type: 'city', color: '#eab308' },
-          { name: '서울', price: 64, tollBase: 30, type: 'city', color: '#eab308' },
-          { name: '스카이성', price: 75, tollBase: 38, type: 'city', color: '#f59e0b' }
+          { name: '출발지', price: 0, tollBase: 0, type: 'start', color: '#10b981', group: 'special' },
+          { name: '방콕', price: 18, tollBase: 7, type: 'city', color: '#38bdf8', group: 'A' },
+          { name: '마닐라', price: 22, tollBase: 9, type: 'city', color: '#38bdf8', group: 'A' },
+          { name: '황금열쇠', price: 0, tollBase: 0, type: 'chance', color: '#facc15', group: 'special' },
+          { name: '무인도', price: 0, tollBase: 0, type: 'island', color: '#64748b', group: 'special' },
+          { name: '도쿄', price: 30, tollBase: 12, type: 'city', color: '#a855f7', group: 'B' },
+          { name: '상하이', price: 34, tollBase: 14, type: 'city', color: '#a855f7', group: 'B' },
+          { name: '파리', price: 38, tollBase: 16, type: 'city', color: '#a855f7', group: 'B' },
+          { name: '세계여행', price: 0, tollBase: 0, type: 'travel', color: '#f97316', group: 'special' },
+          { name: '런던', price: 44, tollBase: 19, type: 'city', color: '#ec4899', group: 'C' },
+          { name: '황금열쇠', price: 0, tollBase: 0, type: 'chance', color: '#facc15', group: 'special' },
+          { name: '뉴욕', price: 50, tollBase: 22, type: 'city', color: '#ec4899', group: 'C' },
+          { name: '국세청', price: 0, tollBase: 22, type: 'tax', color: '#ef4444', group: 'special' },
+          { name: '두바이', price: 56, tollBase: 25, type: 'city', color: '#eab308', group: 'D' },
+          { name: '서울', price: 64, tollBase: 30, type: 'city', color: '#eab308', group: 'D' },
+          { name: '스카이성', price: 75, tollBase: 38, type: 'city', color: '#f59e0b', group: 'D' }
         ];
-        const cash = {}, pos = {}, islandTurns = {}, travelReady = {}, shields = {};
+        const cash = {}, pos = {}, islandTurns = {}, travelReady = {}, shields = {}, festivals = {};
         players.forEach(p => {
           cash[p.id] = 240;
           pos[p.id] = 0;
@@ -1942,31 +2021,37 @@
         });
         AppState.game.party = {
           modeId: 'bluemarble',
-          board: tiles.map(t => ({ ...t, ownerId: null, level: 0 })), // 0:부지, 1:별장, 2:호텔, 3:랜드마크
+          board: tiles.map(t => ({ ...t, ownerId: null, level: 0, festivalMult: 1 })),
           cash, pos, islandTurns, travelReady, shields,
           lastDice: [0, 0],
-          actionPrompt: null, // { type: 'BUY' | 'UPGRADE' | 'TAKEOVER' | 'TRAVEL_PICK', tileIndex }
+          actionPrompt: null,
           turnIndex: 0,
           turnTime: Math.round(22 / speed),
           maxTurnTime: Math.round(22 / speed),
-          lastActionLog: '주사위를 굴려 별장·호텔·랜드마크를 짓고 상대 도시를 인수(M&A)하세요!',
+          lastActionLog: '넷마블 스타일 로열 보드! 라인 독점·개최지(2배 통행료)·랜드마크·인수(M&A)로 승리하세요!',
           logs: ['🎲 모두의마블 로열 개막! 시작 자금 240만 지급']
         };
       },
 
-      getMarbleToll(tile) {
-        const mult = [1, 1.8, 3.2, 5.2][tile.level || 0] || 1;
-        return Math.round((tile.tollBase || 8) * mult);
+      isGroupMonopoly(pState, tile) {
+        if (!tile || tile.type !== 'city' || !tile.ownerId || !tile.group) return false;
+        const sameGroup = pState.board.filter(t => t.type === 'city' && t.group === tile.group);
+        return sameGroup.length > 1 && sameGroup.every(t => t.ownerId === tile.ownerId);
+      },
+
+      getMarbleToll(tile, pState = AppState.game.party) {
+        const mult = [1, 1.85, 3.3, 5.5][tile.level || 0] || 1;
+        const monoMult = (pState && this.isGroupMonopoly(pState, tile)) ? 1.5 : 1;
+        const festMult = tile.festivalMult || 1;
+        return Math.round((tile.tollBase || 8) * mult * monoMult * festMult);
       },
 
       getMarbleUpgradeCost(tile) {
-        // level 0 -> 1(별장): price * 0.6, 1 -> 2(호텔): price * 0.8, 2 -> 3(랜드마크): price * 1.1
         const rates = [0.6, 0.8, 1.1];
         return Math.round(tile.price * (rates[tile.level] || 0.7));
       },
 
       getMarbleTakeoverCost(tile) {
-        // 랜드마크(level 3)는 인수 불가
         if (tile.level >= 3) return null;
         return Math.round(tile.price * (1.25 + (tile.level || 0) * 0.45));
       },
@@ -1975,7 +2060,10 @@
         if (!player) return;
         let propVal = 0;
         pState.board.forEach(t => {
-          if (t.ownerId === player.id) propVal += Math.round(t.price * (1 + (t.level || 0) * 0.6));
+          if (t.ownerId === player.id) {
+            const fBonus = (t.festivalMult || 1) > 1 ? 1.25 : 1;
+            propVal += Math.round(t.price * (1 + (t.level || 0) * 0.65) * fBonus);
+          }
         });
         player.score = Math.max(0, (pState.cash[player.id] || 0) + propVal);
       },
@@ -1985,7 +2073,6 @@
         const curP = AppState.room.players[pState.turnIndex];
         if (!curP || curP.id !== player.id) return;
 
-        // 무인도 체크
         if ((pState.islandTurns[player.id] || 0) > 0) {
           const d1 = 1 + Math.floor(Math.random() * 6);
           const d2 = 1 + Math.floor(Math.random() * 6);
@@ -2012,8 +2099,8 @@
         const nextPos = (prevPos + steps) % pState.board.length;
 
         if (prevPos + steps >= pState.board.length) {
-          pState.cash[player.id] += 50;
-          this.pushMarbleLog(pState, `💰 ${player.name} 출발지 통과 월급 +50만!`);
+          pState.cash[player.id] += 55;
+          this.pushMarbleLog(pState, `💰 ${player.name} 출발지 통과 월급 +55만!`);
         }
 
         pState.pos[player.id] = nextPos;
@@ -2031,9 +2118,10 @@
           this.pushMarbleLog(pState, `🏝️ ${player.name} 님 무인도 상륙! (2턴 휴식 또는 더블 탈출)`);
         } else if (tile.type === 'travel') {
           if (isBot) {
-            const dest = 14; // 서울
+            const myCities = pState.board.map((t, i) => ({ t, i })).filter(x => x.t.type === 'city' && x.t.ownerId === player.id);
+            const dest = myCities.length > 0 ? myCities[0].i : 14;
             pState.pos[player.id] = dest;
-            this.pushMarbleLog(pState, `✈️ ${player.name} 님 세계여행으로 [서울] 이동!`);
+            this.pushMarbleLog(pState, `✈️ ${player.name} 님 세계여행으로 [${pState.board[dest].name}] 이동!`);
             return this.resolveMarbleTileLanding(player, dest, false, true);
           } else {
             pState.travelReady[player.id] = true;
@@ -2046,16 +2134,21 @@
           }
         } else if (tile.type === 'chance') {
           const cards = [
-            { text: '황금열쇠 [행운의 복권] +60만 당첨!', deltaCash: 60 },
-            { text: '황금열쇠 [VIP 웰컴] +35만 보너스!', deltaCash: 35 },
+            { text: '황금열쇠 [로열 잭팟] +65만 당첨!', deltaCash: 65 },
+            { text: '황금열쇠 [개최지 보너스] 내 도시 통행료 +1배!', festivalBoost: true },
             { text: '황금열쇠 [통행료 방패] 획득!', shield: true },
-            { text: '황금열쇠 [출발지 직행] +50만 보너스!', moveTo: 0, deltaCash: 50 },
+            { text: '황금열쇠 [출발지 직행] +55만 보너스!', moveTo: 0, deltaCash: 55 },
             { text: '황금열쇠 [긴급 점검비] -25만 지출', deltaCash: -25 }
           ];
           const card = cards[Math.floor(Math.random() * cards.length)];
           if (card.deltaCash) pState.cash[player.id] += card.deltaCash;
           if (card.shield) pState.shields[player.id] = (pState.shields[player.id] || 0) + 1;
           if (typeof card.moveTo === 'number') pState.pos[player.id] = card.moveTo;
+          if (card.festivalBoost) {
+            const ownedCity = pState.board.find(t => t.type === 'city' && t.ownerId === player.id);
+            if (ownedCity) ownedCity.festivalMult = (ownedCity.festivalMult || 1) * 2;
+            else pState.cash[player.id] += 30;
+          }
           this.pushMarbleLog(pState, `🔑 ${player.name}: ${card.text}`);
         } else if (tile.type === 'tax') {
           pState.cash[player.id] -= tile.tollBase;
@@ -2105,8 +2198,7 @@
               this.pushMarbleLog(pState, `🏰 [${tile.name}] 이미 최고 단계 랜드마크 완성!`);
             }
           } else {
-            // 상대 도시 도착 -> 통행료 + 인수(M&A) 기회
-            const fee = this.getMarbleToll(tile);
+            const fee = this.getMarbleToll(tile, pState);
             const ownerP = AppState.room.players.find(p => p.id === tile.ownerId);
             if ((pState.shields[player.id] || 0) > 0) {
               pState.shields[player.id] -= 1;
@@ -2115,7 +2207,8 @@
               pState.cash[player.id] -= fee;
               pState.cash[tile.ownerId] = (pState.cash[tile.ownerId] || 0) + fee;
               if (ownerP) this.updateMarblePlayerScore(pState, ownerP);
-              this.pushMarbleLog(pState, `💸 ${player.name} → ${ownerP?.name || '상대'} [${tile.name}] 통행료 ${fee}만 지불!`);
+              const monoTag = this.isGroupMonopoly(pState, tile) ? ' [라인독점 1.5x]' : '';
+              this.pushMarbleLog(pState, `💸 ${player.name} → ${ownerP?.name || '상대'} [${tile.name}]${monoTag} 통행료 ${fee}만 지불!`);
             }
 
             const takeCost = this.getMarbleTakeoverCost(tile);
@@ -2206,8 +2299,8 @@
 
         const curPos = pState.pos[player.id];
         if (destIdx < curPos) {
-          pState.cash[player.id] += 50;
-          this.pushMarbleLog(pState, `💰 출발지 경유 보너스 +50만!`);
+          pState.cash[player.id] += 55;
+          this.pushMarbleLog(pState, `💰 출발지 경유 보너스 +55만!`);
         }
         pState.pos[player.id] = destIdx;
         this.pushMarbleLog(pState, `✈️ ${player.name} 님 [${pState.board[destIdx].name}]으로 세계여행 도착!`);
@@ -2244,7 +2337,7 @@
         };
       },
 
-      // --- 3) KAKAO RUMMIKUB (SORT BY COLOR / NUMBER + TABLE MANIPULATION) ---
+      // --- 3) KAKAO RUMMIKUB (SORT BY COLOR / NUMBER + TABLE MANIPULATION + REALISTIC TILES) ---
       initRummikub(players, speed) {
         const colors = ['R', 'B', 'Y', 'K'];
         const deck = [];
@@ -2272,7 +2365,7 @@
           turnTime: Math.round(35 / speed), maxTurnTime: Math.round(35 / speed),
           selectedTileIds: [], extractedTableTiles: [],
           backupTableMelds: null, backupHand: null,
-          sortMode: 'color', // 'color' | 'num'
+          sortMode: 'color',
           lastActionLog: '카카오 루미큐브: 색깔/숫자 정렬과 테이블 타일 조합으로 세트를 등록하세요!'
         };
       },
@@ -2728,7 +2821,10 @@
         }
         const meld = pState.tableMelds.splice(meldIndex, 1)[0];
         if (meld) {
-          meld.forEach(t => { pState.extractedTableTiles.push(t); pState.selectedTileIds.push(t.id); });
+          meld.forEach(t => {
+            pState.extractedTableTiles.push(t);
+            if (!pState.selectedTileIds.includes(t.id)) pState.selectedTileIds.push(t.id);
+          });
           SoundEngine.sfxTurn();
           pState.lastActionLog = '🧩 테이블 세트를 작업영역으로 가져왔습니다! 내 타일과 합쳐 유효 세트로 다시 등록하세요.';
           renderPartyStage();
@@ -3299,9 +3395,16 @@
       else if (action.kind === 'ONECARD_PLAY') PartyEngine.playOneCard(player, action.cardIndex, action.wildColor || 'R');
       else if (action.kind === 'ONECARD_DRAW') PartyEngine.oneCardDrawAndPass(player);
       else if (action.kind === 'OMOK_PLACE') PartyEngine.placeOmokStone(player, action.r, action.c);
-      else if (action.kind === 'FAKE_VOTE') pState.votes[playerId] = action.targetId;
-      else if (action.kind === 'LIAR_VOTE') pState.votes[playerId] = action.targetId;
-      else if (action.kind === 'GARTIC_NEXT') PartyEngine.advanceGarticStep(player, false);
+      else if (action.kind === 'FAKE_VOTE') {
+        pState.votes[playerId] = action.targetId;
+        if (Object.keys(pState.votes).length >= AppState.room.players.filter(p => p.alive).length) PartyEngine.resolveFakeArtistVotes();
+      } else if (action.kind === 'FAKE_ONE_STROKE_DONE') {
+        pState.drewThisTurn = true;
+        PartyEngine.advanceFakeArtistTurn();
+      } else if (action.kind === 'LIAR_VOTE') {
+        pState.votes[playerId] = action.targetId;
+        if (Object.keys(pState.votes).length >= AppState.room.players.filter(p => p.alive).length) PartyEngine.resolveLiarVotes();
+      } else if (action.kind === 'GARTIC_NEXT') PartyEngine.advanceGarticStep(player, false);
       else if (action.kind === 'TEXT_SUBMIT') {
         if (pState.modeId === 'catchmind') PartyEngine.handleCatchMindGuess(player, action.text);
         else if (pState.modeId === 'bombword') PartyEngine.handleBombWordSubmit(player, action.text);
@@ -3321,6 +3424,33 @@
     // =======================================================================
     // 6. PARTY BOARD & TABLETOP UI RENDERERS
     // =======================================================================
+    function renderRummiTileVisual(t, extraClass = '') {
+      const colorStyle = {
+        R: { text: 'text-rose-600', pip: '#e11d48', label: '빨강' },
+        B: { text: 'text-blue-600', pip: '#2563eb', label: '파랑' },
+        Y: { text: 'text-amber-600', pip: '#d97706', label: '노랑' },
+        K: { text: 'text-slate-900', pip: '#0f172a', label: '검정' }
+      }[t.color] || { text: 'text-slate-900', pip: '#0f172a', label: '' };
+
+      if (t.isJoker) {
+        return `
+          <div class="relative w-9 h-12 sm:w-10 sm:h-14 rounded-xl rummi-tile flex flex-col items-center justify-between p-1 ${colorStyle.text} ${extraClass}">
+            <span class="text-[8px] font-black tracking-tighter">JOKER</span>
+            <span class="text-base sm:text-lg leading-none">🃏</span>
+            <span class="w-2 h-2 rounded-full" style="background:${colorStyle.pip}"></span>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="relative w-9 h-12 sm:w-10 sm:h-14 rounded-xl rummi-tile flex flex-col items-center justify-between p-1 ${colorStyle.text} ${extraClass}">
+          <span class="self-start text-[8px] font-black leading-none opacity-80">${t.num}</span>
+          <span class="font-game text-lg sm:text-xl leading-none tracking-tight">${t.num}</span>
+          <span class="w-2 h-2 rounded-full opacity-85" style="background:${colorStyle.pip}"></span>
+        </div>
+      `;
+    }
+
     function renderPartyStage() {
       const pState = AppState.game.party;
       const body = document.getElementById('partyStageBody');
@@ -3337,7 +3467,7 @@
       const curMode = GAME_MODES[pState.modeId];
       badge.textContent = curMode ? `${curMode.icon} ${curMode.badge}` : '진행중';
 
-      // 1) MODOO MARBLE ROYAL
+      // 1) MODOO MARBLE ROYAL (NETMARBLE STYLE WITH CHARACTER TOKENS, MONOPOLY, BUILDINGS & M&A)
       if (pState.modeId === 'bluemarble') {
         const curP = AppState.room.players[pState.turnIndex];
         const isMyTurn = curP && curP.id === AppState.myId;
@@ -3362,7 +3492,7 @@
 
         let actionButtonsHtml = '';
         if (isMyTurn && !pState.actionPrompt) {
-          actionButtonsHtml = `<button onclick="dispatchPartyAction({kind:'BM_ROLL'})" class="btn-3d-gold px-4 py-1.5 rounded-xl text-xs font-black">🎲 주사위 굴리기</button>`;
+          actionButtonsHtml = `<button onclick="dispatchPartyAction({kind:'BM_ROLL'})" class="btn-3d-gold px-5 py-2 rounded-xl text-xs font-black shadow-md">🎲 주사위 굴리기</button>`;
         } else if (isMyTurn && pState.actionPrompt) {
           const pr = pState.actionPrompt;
           const t = pState.board[pr.tileIndex];
@@ -3388,17 +3518,33 @@
           }
         }
 
+        const playersStripHtml = AppState.room.players.map(pl => {
+          const isTurn = curP && curP.id === pl.id && pl.alive;
+          const pCash = pState.cash[pl.id] ?? 0;
+          const pPosName = pState.board[pState.pos[pl.id] || 0]?.name || '출발지';
+          return `
+            <div class="px-2 py-1 rounded-xl border ${isTurn ? 'border-amber-400 bg-amber-50/90' : 'border-slate-200 bg-white/80'} flex items-center gap-1.5 ${!pl.alive ? 'opacity-40 grayscale' : ''}">
+              ${renderAvatarBadgeHtml(pl.outfit, 'w-6 h-6 text-xs shrink-0')}
+              <div class="leading-none min-w-0">
+                <div class="text-[10px] font-black text-slate-900 truncate">${escapeHtml(pl.name)}</div>
+                <div class="text-[9px] font-bold text-indigo-700 truncate">${pCash}만 · ${pPosName}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
         let cellsHtml = '';
         for (let r = 0; r < 5; r++) {
           for (let c = 0; c < 5; c++) {
             if (r >= 1 && r <= 3 && c >= 1 && c <= 3) {
               if (r === 1 && c === 1) {
                 cellsHtml += `
-                  <div style="grid-column:2/5;grid-row:2/5" class="rounded-2xl bg-gradient-to-br from-sky-100 via-indigo-50 to-amber-50 border-2 border-indigo-200 p-2.5 flex flex-col items-center justify-between text-center shadow-inner">
-                    <div class="w-full space-y-0.5 text-left bg-white/80 rounded-xl p-1.5 border border-indigo-100">
+                  <div style="grid-column:2/5;grid-row:2/5" class="rounded-2xl bg-gradient-to-br from-sky-100 via-indigo-50 to-amber-50 border-2 border-indigo-200 p-2 flex flex-col items-center justify-between text-center shadow-inner">
+                    <div class="w-full flex flex-wrap justify-center gap-1">${playersStripHtml}</div>
+                    <div class="w-full space-y-0.5 text-left bg-white/85 rounded-xl p-1.5 border border-indigo-100">
                       ${recentLogs.map((ln, idx) => `<div class="text-[10px] ${idx === 0 ? 'font-black text-indigo-900' : 'font-semibold text-slate-500'} truncate">${escapeHtml(ln)}</div>`).join('')}
                     </div>
-                    <div class="flex items-center gap-2 my-1">
+                    <div class="flex items-center gap-2">
                       <div class="w-10 h-10 rounded-xl bg-white border-2 border-indigo-400 flex items-center justify-center font-game text-xl text-indigo-700 shadow">${pState.lastDice[0] || '🎲'}</div>
                       <div class="w-10 h-10 rounded-xl bg-white border-2 border-indigo-400 flex items-center justify-center font-game text-xl text-indigo-700 shadow">${pState.lastDice[1] || '🎲'}</div>
                     </div>
@@ -3412,21 +3558,26 @@
             const tile = pState.board[tIdx];
             const owner = AppState.room.players.find(p => p.id === tile.ownerId);
             const herePlayers = AppState.room.players.filter(p => p.alive && pState.pos[p.id] === tIdx);
-            const tokensHtml = herePlayers.map(hp => `<span class="text-sm drop-shadow" title="${escapeHtml(hp.name)}">${getOutfitInfo(hp.outfit).charObj.emoji}</span>`).join('');
-            const bldBadge = tile.type === 'city' ? `${lvIcons[tile.level || 0]}${tile.level === 3 ? 'MAX' : ''}` : '';
+            const isMono = PartyEngine.isGroupMonopoly(pState, tile);
+            const isFest = (tile.festivalMult || 1) > 1;
+            const tokensHtml = herePlayers.map(hp => {
+              const { charObj, hatObj } = getOutfitInfo(hp.outfit);
+              return `<span class="relative inline-flex items-center justify-center w-6 h-6 rounded-full bg-white border border-indigo-400 text-sm shadow" title="${escapeHtml(hp.name)}">${charObj.emoji}${hatObj.id !== 'none' ? `<span class="absolute -top-1.5 -right-1 text-[9px]">${hatObj.emoji}</span>` : ''}</span>`;
+            }).join('');
+            const bldBadge = tile.type === 'city' ? `${lvIcons[tile.level || 0]}${tile.level === 3 ? 'MAX' : ''}${isMono ? '👑' : ''}${isFest ? '🎪' : ''}` : '';
             const subInfo = tile.type === 'city'
-              ? (owner ? `통행 ${PartyEngine.getMarbleToll(tile)}만` : `${tile.price}만`)
+              ? (owner ? `통행 ${PartyEngine.getMarbleToll(tile, pState)}만` : `${tile.price}만`)
               : (tile.type === 'tax' ? `-${tile.tollBase}만` : '');
 
             cellsHtml += `
               <div ${isTravelPicking ? `onclick="dispatchPartyAction({kind:'BM_TRAVEL_PICK', tileIndex:${tIdx}})"` : ''}
-                class="rounded-xl bg-white border-2 ${isTravelPicking ? 'cursor-pointer ring-2 ring-orange-400 hover:bg-orange-50' : (owner ? 'border-amber-400' : 'border-slate-200')} overflow-hidden flex flex-col justify-between min-h-[58px] shadow-sm transition">
-                <div class="h-2.5 w-full flex items-center justify-end px-1 text-[8px] font-black text-white" style="background:${owner ? owner.colorHex : tile.color}">${bldBadge}</div>
+                class="rounded-xl bg-white border-2 ${isTravelPicking ? 'cursor-pointer ring-2 ring-orange-400 hover:bg-orange-50 marble-tile-glow' : (owner ? 'border-amber-400' : 'border-slate-200')} overflow-hidden flex flex-col justify-between min-h-[62px] shadow-sm transition">
+                <div class="h-3 w-full flex items-center justify-end px-1 text-[8px] font-black text-white" style="background:${owner ? owner.colorHex : tile.color}">${bldBadge}</div>
                 <div class="px-1 text-center leading-tight">
                   <div class="text-[10px] font-black text-slate-900 truncate">${tile.name}</div>
                   <div class="text-[9px] font-bold text-slate-500 truncate">${subInfo}</div>
                 </div>
-                <div class="min-h-[18px] flex items-center justify-center gap-0.5 bg-slate-50 px-0.5">
+                <div class="min-h-[22px] flex items-center justify-center gap-0.5 bg-slate-50 px-0.5 py-0.5">
                   ${tokensHtml || (owner ? `<span class="text-[9px] font-black text-indigo-700 truncate">${escapeHtml(owner.name)}</span>` : '')}
                 </div>
               </div>
@@ -3436,7 +3587,7 @@
         body.innerHTML = `<div class="grid grid-cols-5 gap-1.5 p-2 rounded-2xl bg-emerald-100/80 border-2 border-emerald-300">${cellsHtml}</div>`;
       }
 
-      // 2) TRADITIONAL X-DIAGONAL YUT NORI BOARD
+      // 2) TRADITIONAL X-DIAGONAL YUT NORI BOARD WITH CHARACTER TOKENS
       else if (pState.modeId === 'yut') {
         const curP = AppState.room.players[pState.turnIndex];
         const isMyTurn = curP && curP.id === AppState.myId;
@@ -3522,7 +3673,7 @@
         `;
       }
 
-      // 3) KAKAO RUMMIKUB (SORT BY COLOR / NUMBER + VALIDATION PREVIEW)
+      // 3) KAKAO RUMMIKUB (CHARACTER BENCH + REALISTIC TILES + SORT BY COLOR/NUM + TABLE MANIPULATION)
       else if (pState.modeId === 'rummikub') {
         const curP = AppState.room.players[pState.turnIndex];
         const isMyTurn = curP && curP.id === AppState.myId;
@@ -3530,11 +3681,25 @@
         turnText.textContent = `${curP?.name || ''} 님의 루미큐브 차례 ${pState.initialMelded?.[AppState.myId] ? '(초기등록 완료✓)' : '(첫 30점 필요)'}`;
         roundText.textContent = `남은 덱 ${pState.deck.length}장 · ${Math.ceil(pState.turnTime)}초`;
 
-        const colorCss = { R: 'text-rose-600', B: 'text-blue-600', Y: 'text-amber-600', K: 'text-slate-900' };
+        const rummiSeatsHtml = AppState.room.players.map(pl => {
+          const isTurn = curP && curP.id === pl.id;
+          const cnt = (pState.hands[pl.id] || []).length;
+          const doneInit = !!pState.initialMelded?.[pl.id];
+          return `
+            <div class="px-2.5 py-1.5 rounded-2xl border-2 ${isTurn ? 'border-amber-400 bg-amber-50 shadow-sm' : 'border-slate-200 bg-white'} flex items-center gap-2">
+              ${renderAvatarBadgeHtml(pl.outfit, 'w-8 h-8 text-base shrink-0')}
+              <div class="leading-tight min-w-0">
+                <div class="text-[11px] font-black text-slate-900 truncate">${isTurn ? '🎯 ' : ''}${escapeHtml(pl.name)}</div>
+                <div class="text-[9px] font-bold text-slate-500">패 ${cnt}장 · ${doneInit ? '30점✓' : '대기'}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
         const meldsHtml = pState.tableMelds.map((meld, mIdx) => `
           <button onclick="PartyEngine.pullTableMeldToWork(${mIdx})" title="클릭 시 내 작업영역으로 가져와 재조합"
-            class="px-2 py-1.5 rounded-xl bg-emerald-900/60 hover:bg-emerald-800 border border-amber-300/60 flex gap-1 transition">
-            ${meld.map(t => `<span class="rummi-tile px-1.5 py-0.5 rounded text-xs font-black ${colorCss[t.color]}">${t.isJoker ? '🃏' : t.num}</span>`).join('')}
+            class="px-2 py-1.5 rounded-xl bg-emerald-950/55 hover:bg-emerald-900 border border-amber-300/70 flex gap-1 transition shadow">
+            ${meld.map(t => renderRummiTileVisual(t)).join('')}
           </button>
         `).join('') || '<div class="text-xs font-bold text-emerald-100">테이블이 비어있습니다. 첫 30점 이상 세트를 등록하세요!</div>';
 
@@ -3547,18 +3712,12 @@
 
         const handHtml = myHand.map(t => {
           const sel = pState.selectedTileIds.includes(t.id);
-          return `<button onclick="toggleRummiTile('${t.id}')" class="rummi-tile ${sel ? 'rummi-tile-selected' : ''} w-8 h-11 rounded-lg flex flex-col items-center justify-center font-black leading-none ${colorCss[t.color]}">
-            <span class="text-sm">${t.isJoker ? '🃏' : t.num}</span>
-            <span class="text-[8px] opacity-75">${t.isJoker ? 'JOKER' : t.color}</span>
-          </button>`;
+          return `<button type="button" onclick="toggleRummiTile('${t.id}')" class="focus:outline-none">${renderRummiTileVisual(t, sel ? 'rummi-tile-selected' : '')}</button>`;
         }).join('');
 
         const workHtml = workTiles.map(t => {
           const sel = pState.selectedTileIds.includes(t.id);
-          return `<button onclick="toggleRummiTile('${t.id}')" class="rummi-tile ${sel ? 'rummi-tile-selected' : ''} w-8 h-11 rounded-lg flex flex-col items-center justify-center font-black leading-none ring-2 ring-amber-400 ${colorCss[t.color]}">
-            <span class="text-sm">${t.isJoker ? '🃏' : t.num}</span>
-            <span class="text-[8px] opacity-75">${t.isJoker ? 'JOKER' : t.color}</span>
-          </button>`;
+          return `<button type="button" onclick="toggleRummiTile('${t.id}')" class="focus:outline-none">${renderRummiTileVisual(t, `ring-2 ring-amber-400 ${sel ? 'rummi-tile-selected' : ''}`)}</button>`;
         }).join('');
 
         const selStatusBadge = selectedTiles.length === 0
@@ -3568,20 +3727,21 @@
             : `<span class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-black">⚠️ 미완성 세트 (${selectedTiles.length}장 선택됨)</span>`);
 
         body.innerHTML = `
+          <div class="flex flex-wrap gap-1.5">${rummiSeatsHtml}</div>
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-black text-indigo-900 bg-indigo-50 px-3 py-1.5 rounded-xl">
             <span>${escapeHtml(pState.lastActionLog)}</span>
             ${selStatusBadge}
           </div>
-          <div class="felt-table p-3 rounded-2xl min-h-[100px] flex flex-wrap gap-2 items-center">${meldsHtml}</div>
+          <div class="felt-table p-3 rounded-2xl min-h-[104px] flex flex-wrap gap-2 items-center">${meldsHtml}</div>
           ${workTiles.length ? `<div class="p-2 rounded-xl bg-amber-100 border border-amber-400 flex flex-wrap items-center gap-1.5"><span class="text-xs font-black text-amber-900">🧩 테이블 조작 작업타일:</span>${workHtml}</div>` : ''}
-          <div class="p-2.5 rounded-2xl bg-slate-100 border border-slate-200 space-y-2">
+          <div class="p-2.5 rounded-2xl bg-amber-950/10 border border-amber-700/25 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
-                <span class="text-[11px] font-black text-slate-600">내 타일 정렬:</span>
+                <span class="text-[11px] font-black text-slate-700">내 타일 정렬:</span>
                 <button onclick="PartyEngine.setRummiSortMode('color')" class="px-2.5 py-1 rounded-lg text-xs font-black ${sortMode === 'color' ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 border border-slate-300'}">🎨 색깔순</button>
                 <button onclick="PartyEngine.setRummiSortMode('num')" class="px-2.5 py-1 rounded-lg text-xs font-black ${sortMode === 'num' ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 border border-slate-300'}">🔢 숫자순</button>
               </div>
-              <span class="text-[11px] font-black text-slate-500">보유 ${myHand.length}장</span>
+              <span class="text-[11px] font-black text-slate-600">보유 ${myHand.length}장</span>
             </div>
             <div class="flex flex-wrap gap-1.5">${handHtml}</div>
             <div class="flex flex-wrap gap-2 pt-1">
@@ -3659,147 +3819,152 @@
         if (pState.modeId === 'catchmind') {
           const drawer = AppState.room.players[pState.drawerIndex];
           const amDrawer = drawer && drawer.id === AppState.myId;
-          turnText.textContent = amDrawer ? `🎨 내가 그릴 제시어: [${pState.currentWord}] (${pState.currentCategory})` : `🔍 출제자 [${drawer?.name || ''}] 님의 그림 맞히기!`;
-          roundText.textContent = `${pState.round}/${pState.maxRounds} 라운드`;
-          if (!amDrawer) inputBar.classList.remove('hidden');
+          turnText.textContent = `출제자: ${drawer?.name || ''} · 힌트 [${pState.currentCategory}]`;
+          roundText.textContent = `라운드 ${pState.round}/${pState.maxRounds}`;
+          inputBar.classList.remove('hidden');
+          document.getElementById('partyTextInput').placeholder = amDrawer ? '출제자는 아래 채팅창을 이용하세요' : '정답 단어를 입력하고 Enter!';
 
           body.innerHTML = `
-            <div class="space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50 p-2 rounded-2xl border border-amber-200">
-                <span class="text-xs font-black text-amber-900">${amDrawer ? `✏️ 제시어 [${pState.currentWord}] 를 그려주세요!` : `💡 힌트 카테고리: [${pState.currentCategory}] · 아래 입력창에 정답 입력!`}</span>
-                ${amDrawer ? `
-                  <div class="flex items-center gap-1.5">
-                    ${['#1e293b', '#e11d48', '#2563eb', '#16a34a', '#f59e0b', '#9333ea'].map(col => `<button onclick="setBrushColor('${col}')" class="w-6 h-6 rounded-full border-2 border-white shadow" style="background:${col}"></button>`).join('')}
-                    <button onclick="clearEaselCanvas(true)" class="px-2.5 py-1 rounded-xl bg-rose-100 text-rose-700 text-xs font-black">지우기</button>
-                  </div>
-                ` : ''}
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50 px-3 py-2 rounded-xl border border-amber-200">
+              <div class="text-xs font-black text-amber-950">
+                ${amDrawer ? `✏️ 내 제시어: <span class="px-2 py-0.5 rounded bg-indigo-600 text-white">${escapeHtml(pState.currentWord)}</span>` : `🔍 카테고리: ${escapeHtml(pState.currentCategory)} (${pState.currentWord.length}글자)`}
               </div>
-              <div class="easel-canvas rounded-2xl overflow-hidden relative">
-                <svg id="easelSvgCanvas" viewBox="0 0 400 175" class="w-full h-44 touch-none ${amDrawer ? 'cursor-crosshair' : ''}">${renderStrokesSvg(pState.strokes)}</svg>
+              <div class="flex items-center gap-1.5">
+                ${['#1e293b', '#e11d48', '#2563eb', '#16a34a', '#f59e0b'].map(col => `<button onclick="setEaselColor('${col}')" class="w-5 h-5 rounded-full border border-white shadow" style="background:${col}"></button>`).join('')}
+                <button onclick="clearEaselStrokes()" class="px-2 py-0.5 rounded bg-slate-200 text-[11px] font-black">지우기</button>
               </div>
             </div>
+            <svg id="easelSvg" viewBox="0 0 400 170" class="easel-canvas w-full h-44 rounded-2xl touch-none"></svg>
           `;
-          if (amDrawer) bindEaselDrawingEvents(false);
+          redrawEaselStrokes(pState.strokes || []);
+          bindEaselPointerEvents(amDrawer);
         }
         else if (pState.modeId === 'fakeartist') {
           const curP = AppState.room.players[pState.turnIndex];
-          const amFake = pState.fakePlayerId === AppState.myId;
-          const canDraw = pState.phase === 'draw' && curP && curP.id === AppState.myId && !pState.drewThisTurn;
-          turnText.textContent = pState.phase === 'draw'
-            ? (amFake ? '😈 당신은 [가짜 예술가]입니다! 눈치껏 1획만 그리세요!' : `🎨 제시어: [${pState.word}] · ${curP?.name || ''} 님 차례`)
-            : '🗳️ 가짜 예술가 투표 시간!';
-          roundText.textContent = `${Math.ceil(pState.phaseTimer)}초`;
+          const amFake = AppState.myId === pState.fakePlayerId;
+          const myTurnDraw = pState.phase === 'draw' && curP && curP.id === AppState.myId && !pState.drewThisTurn;
+          turnText.textContent = pState.phase === 'draw' ? `${curP?.name || ''} 님 1획 드로잉 (${pState.strokeRound}/${pState.maxStrokeRounds}바퀴)` : '🗳️ 가짜 예술가 투표 중!';
+          roundText.textContent = `남은 시간 ${Math.ceil(pState.phaseTimer)}초`;
 
-          if (pState.phase === 'draw') {
+          if (pState.phase === 'vote') {
             body.innerHTML = `
-              <div class="text-xs font-black text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-xl">${escapeHtml(pState.lastActionLog)}</div>
-              <div class="easel-canvas rounded-2xl overflow-hidden">
-                <svg id="easelSvgCanvas" viewBox="0 0 400 175" class="w-full h-44 touch-none ${canDraw ? 'cursor-crosshair' : ''}">${renderStrokesSvg(pState.strokes)}</svg>
-              </div>
-            `;
-            if (canDraw) bindEaselDrawingEvents(true);
-          } else {
-            body.innerHTML = `
-              <div class="text-xs font-black text-rose-700 bg-rose-50 p-2.5 rounded-xl">😈 제시어를 모르고 엉뚱한 획을 그은 가짜 예술가를 지목하세요!</div>
+              <div class="text-xs font-black text-slate-700">가장 의심스러운 참가자에게 투표하세요:</div>
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                ${AppState.room.players.filter(p => p.alive).map(pl => `
-                  <button onclick="dispatchPartyAction({kind:'FAKE_VOTE', targetId:'${pl.id}'})"
-                    class="royal-subcard p-2.5 rounded-2xl flex flex-col items-center gap-1 ${pState.votes[AppState.myId] === pl.id ? 'mode-card-selected' : ''}">
-                    ${renderAvatarBadgeHtml(pl.outfit, 'w-10 h-10 text-xl')}
-                    <span class="text-xs font-black text-slate-900">${escapeHtml(pl.name)}</span>
+                ${AppState.room.players.filter(p => p.alive).map(p => `
+                  <button onclick="dispatchPartyAction({kind:'FAKE_VOTE', targetId:'${p.id}'})" class="royal-subcard p-2.5 rounded-2xl text-xs font-black flex items-center gap-2 ${pState.votes[AppState.myId] === p.id ? 'mode-card-selected' : ''}">
+                    ${renderAvatarBadgeHtml(p.outfit, 'w-7 h-7 text-sm')}
+                    <span class="truncate">${escapeHtml(p.name)}</span>
                   </button>
                 `).join('')}
               </div>
+              <svg id="easelSvg" viewBox="0 0 400 150" class="easel-canvas w-full h-36 rounded-2xl"></svg>
             `;
+            redrawEaselStrokes(pState.strokes || []);
+          } else {
+            body.innerHTML = `
+              <div class="flex items-center justify-between bg-indigo-50 px-3 py-2 rounded-xl text-xs font-black">
+                <span>${amFake ? '🎭 당신은 [가짜 예술가]입니다! 눈치껏 1획을 그리세요.' : `🎨 제시어: <span class="px-2 py-0.5 rounded bg-indigo-600 text-white">${escapeHtml(pState.word)}</span>`}</span>
+                <span class="text-indigo-700">${escapeHtml(pState.lastActionLog)}</span>
+              </div>
+              <svg id="easelSvg" viewBox="0 0 400 160" class="easel-canvas w-full h-40 rounded-2xl touch-none"></svg>
+            `;
+            redrawEaselStrokes(pState.strokes || []);
+            bindEaselPointerEvents(myTurnDraw, true);
           }
         }
         else if (pState.modeId === 'gartic') {
-          if (pState.phase === 'reveal') {
-            turnText.textContent = '🎞️ 갈틱폰 릴레이 최종 결과 공개!';
-            roundText.textContent = '완성';
-            body.innerHTML = `
-              <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
-                ${pState.chain.map((step, i) => step.type === 'text'
-                  ? `<div class="p-2.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs font-black">💬 ${i + 1}단계 (${escapeHtml(step.authorName)}): "${escapeHtml(step.content)}"</div>`
-                  : `<div class="p-2 rounded-2xl bg-white border border-slate-200"><div class="text-[10px] font-black text-slate-500 mb-1">🎨 ${i + 1}단계 (${escapeHtml(step.authorName)})</div><svg viewBox="0 0 400 175" class="w-full h-24 bg-amber-50/40 rounded-xl">${renderStrokesSvg(step.strokes)}</svg></div>`
-                ).join('')}
-              </div>
-            `;
-          } else {
-            const isDrawStep = pState.stepIndex % 2 === 0;
-            const prevItem = pState.chain[pState.chain.length - 1];
-            turnText.textContent = isDrawStep ? '🎨 제시 문장을 그림으로 표현하세요!' : '✍️ 앞 사람의 그림을 보고 문장으로 추측하세요!';
-            roundText.textContent = `${pState.stepIndex + 1}/${pState.maxSteps}단계 · ${Math.ceil(pState.phaseTimer)}초`;
-            if (!isDrawStep) inputBar.classList.remove('hidden');
+          const curP = AppState.room.players[pState.stepIndex % AppState.room.players.length];
+          const isMyStep = curP && curP.id === AppState.myId;
+          const isDrawStep = pState.stepIndex % 2 === 0;
+          const prevItem = pState.chain[pState.chain.length - 1];
+          turnText.textContent = `갈틱폰 릴레이 (${pState.stepIndex + 1}/${pState.maxSteps}) · 담당: ${curP?.name || ''}`;
+          roundText.textContent = `남은 시간 ${Math.ceil(pState.phaseTimer)}초`;
 
-            body.innerHTML = isDrawStep ? `
-              <div class="p-2.5 rounded-2xl bg-amber-100 border border-amber-300 text-sm font-black text-amber-950 flex items-center justify-between">
-                <span>📜 그릴 문장: "${escapeHtml(prevItem?.content || '')}"</span>
-                <button onclick="dispatchPartyAction({kind:'GARTIC_NEXT'})" class="btn-3d-green px-3 py-1 rounded-xl text-xs font-black">그리기 완료 ✓</button>
-              </div>
-              <div class="easel-canvas rounded-2xl overflow-hidden">
-                <svg id="easelSvgCanvas" viewBox="0 0 400 175" class="w-full h-40 touch-none cursor-crosshair">${renderStrokesSvg(pState.strokes)}</svg>
-              </div>
-            ` : `
-              <div class="easel-canvas rounded-2xl overflow-hidden">
-                <svg viewBox="0 0 400 175" class="w-full h-44">${renderStrokesSvg(prevItem?.strokes || [])}</svg>
+          if (pState.phase === 'reveal') {
+            body.innerHTML = `
+              <div class="space-y-2">
+                ${pState.chain.map((item, i) => `
+                  <div class="p-2.5 rounded-2xl bg-white border border-slate-200 flex items-center gap-3">
+                    <span class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-black">#${i + 1} ${escapeHtml(item.authorName)}</span>
+                    ${item.type === 'text' ? `<div class="text-sm font-black text-slate-900">💬 "${escapeHtml(item.content)}"</div>` : `<svg viewBox="0 0 400 120" class="w-44 h-20 bg-amber-50 rounded-xl border">${(item.strokes || []).map(s => `<line x1="${s.x1}" y1="${s.y1 * 0.7}" x2="${s.x2}" y2="${s.y2 * 0.7}" stroke="${s.color}" stroke-width="${s.size}" stroke-linecap="round"/>`).join('')}</svg>`}
+                  </div>
+                `).join('')}
               </div>
             `;
-            if (isDrawStep) bindEaselDrawingEvents(false);
+          } else if (isDrawStep) {
+            body.innerHTML = `
+              <div class="flex items-center justify-between bg-amber-50 px-3 py-2 rounded-xl text-xs font-black">
+                <span>🎨 그릴 문장: <strong class="text-indigo-700">"${escapeHtml(prevItem?.content || '')}"</strong></span>
+                <button onclick="dispatchPartyAction({kind:'GARTIC_NEXT'})" class="btn-3d-green px-3 py-1 rounded-xl text-xs font-black">그림 완료 → 다음</button>
+              </div>
+              <svg id="easelSvg" viewBox="0 0 400 160" class="easel-canvas w-full h-40 rounded-2xl touch-none"></svg>
+            `;
+            redrawEaselStrokes(pState.strokes || []);
+            bindEaselPointerEvents(isMyStep);
+          } else {
+            inputBar.classList.remove('hidden');
+            document.getElementById('partyTextInput').placeholder = '위 그림을 보고 어떤 문장인지 추측해 입력하세요!';
+            body.innerHTML = `
+              <div class="text-xs font-black text-slate-700">🔍 앞사람의 그림을 보고 문장을 맞혀보세요!</div>
+              <svg id="easelSvg" viewBox="0 0 400 150" class="easel-canvas w-full h-36 rounded-2xl"></svg>
+            `;
+            redrawEaselStrokes(prevItem?.strokes || []);
           }
         }
       }
 
       // 7) LIAR GAME
       else if (pState.modeId === 'liar') {
-        const amLiar = pState.liarId === AppState.myId;
-        turnText.textContent = amLiar ? `😈 당신은 [라이어]입니다! (카테고리: ${pState.category})` : `🕵️ 비밀 제시어: [${pState.secretWord}] (${pState.category})`;
-        roundText.textContent = `${pState.phase === 'clue' ? '힌트 발언' : (pState.phase === 'vote' ? '라이어 투표' : '최후 변론')} · ${Math.ceil(pState.phaseTimer)}초`;
+        const isLiar = AppState.myId === pState.liarId;
+        turnText.textContent = `카테고리: [${pState.category}] · ${isLiar ? '🎭 당신은 라이어입니다!' : `🔑 제시어: ${pState.secretWord}`}`;
+        roundText.textContent = `남은 시간 ${Math.ceil(pState.phaseTimer)}초`;
 
         if (pState.phase === 'clue') {
           const speaker = AppState.room.players[pState.turnIndex];
-          if (speaker && speaker.id === AppState.myId) inputBar.classList.remove('hidden');
-          body.innerHTML = `
-            <div class="text-xs font-black text-indigo-800 bg-indigo-50 p-2.5 rounded-xl">${escapeHtml(pState.lastActionLog)}</div>
-            <div class="space-y-1.5 max-h-40 overflow-y-auto">
-              ${pState.clues.map(c => `<div class="p-2 rounded-xl bg-white border border-slate-200 text-xs"><strong>${escapeHtml(c.name)}:</strong> ${escapeHtml(c.text)}</div>`).join('') || '<div class="text-xs text-slate-400">첫 번째 발언자의 한 줄 힌트를 기다리는 중...</div>'}
-            </div>
-          `;
-        } else if (pState.phase === 'vote') {
-          body.innerHTML = `
-            <div class="text-xs font-black text-rose-700 bg-rose-50 p-2.5 rounded-xl">🗳️ 제시어를 모르는 가짜 [라이어]는 누구일까요?</div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              ${AppState.room.players.filter(p => p.alive).map(pl => `
-                <button onclick="dispatchPartyAction({kind:'LIAR_VOTE', targetId:'${pl.id}'})"
-                  class="royal-subcard p-2.5 rounded-2xl flex flex-col items-center gap-1 ${pState.votes[AppState.myId] === pl.id ? 'mode-card-selected' : ''}">
-                  ${renderAvatarBadgeHtml(pl.outfit, 'w-10 h-10 text-xl')}
-                  <span class="text-xs font-black">${escapeHtml(pl.name)}</span>
+          if (speaker && speaker.id === AppState.myId) {
+            inputBar.classList.remove('hidden');
+            document.getElementById('partyTextInput').placeholder = '제시어를 들키지 않으면서 정체를 드러낼 한 줄 힌트!';
+          }
+        } else if (pState.phase === 'defense' && isLiar) {
+          inputBar.classList.remove('hidden');
+          document.getElementById('partyTextInput').placeholder = '역전 기회! 진짜 제시어 단어를 입력하세요!';
+        }
+
+        body.innerHTML = `
+          <div class="p-2.5 rounded-2xl bg-indigo-50 text-xs font-black text-indigo-950">${escapeHtml(pState.lastActionLog)}</div>
+          <div class="space-y-1.5 max-h-36 overflow-y-auto">
+            ${pState.clues.map(cl => `<div class="p-2 rounded-xl bg-white border border-slate-200 text-xs"><strong class="text-indigo-700">${escapeHtml(cl.name)}:</strong> <span class="font-bold">${escapeHtml(cl.text)}</span></div>`).join('') || '<div class="text-xs text-slate-400">아직 등록된 힌트가 없습니다.</div>'}
+          </div>
+          ${pState.phase === 'vote' ? `
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+              ${AppState.room.players.filter(p => p.alive).map(p => `
+                <button onclick="dispatchPartyAction({kind:'LIAR_VOTE', targetId:'${p.id}'})" class="royal-subcard p-2 rounded-xl text-xs font-black flex items-center gap-1.5 ${pState.votes[AppState.myId] === p.id ? 'mode-card-selected' : ''}">
+                  ${renderAvatarBadgeHtml(p.outfit, 'w-6 h-6 text-xs')}
+                  <span class="truncate">${escapeHtml(p.name)}</span>
                 </button>
               `).join('')}
             </div>
-          `;
-        } else {
-          if (amLiar) inputBar.classList.remove('hidden');
-          body.innerHTML = `<div class="p-4 rounded-2xl bg-rose-100 border-2 border-rose-400 text-center font-black text-rose-900 text-sm">🎯 라이어 지목 완료! 라이어가 비밀 제시어를 맞히면 역전 승리합니다!</div>`;
-        }
+          ` : ''}
+        `;
       }
 
       // 8) NG WORD
       else if (pState.modeId === 'ngword') {
-        turnText.textContent = '🚫 금기어(NG) 심리 토크 (내 금기어만 숨김)';
+        turnText.textContent = '🚫 금기어(NG) 토크 · 아래 채팅창으로 대화하세요!';
         roundText.textContent = `남은 시간 ${Math.ceil(pState.phaseTimer)}초`;
         body.innerHTML = `
-          <div class="text-xs font-black text-rose-800 bg-rose-50 p-2.5 rounded-xl">${escapeHtml(pState.lastActionLog)}</div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            ${AppState.room.players.map(pl => {
-              const isMe = pl.id === AppState.myId;
-              const ngWord = isMe ? '❓ 비밀 (나만 안 보임)' : `🚫 "${pState.ngMap[pl.id]}"`;
+          <div class="p-2.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-black text-rose-900">${escapeHtml(pState.lastActionLog)}</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${AppState.room.players.map(p => {
+              const isMe = p.id === AppState.myId;
+              const ngWord = pState.ngMap[p.id] || '?';
               return `
-                <div class="royal-subcard p-3 rounded-2xl text-center space-y-1.5 ${!pl.alive ? 'opacity-40 grayscale' : ''}">
-                  <div class="flex justify-center">${renderAvatarBadgeHtml(pl.outfit, 'w-11 h-11 text-2xl')}</div>
-                  <div class="text-xs font-black text-slate-900">${escapeHtml(pl.name)}</div>
-                  <div class="px-2 py-1 rounded-xl text-xs font-black ${isMe ? 'bg-slate-200 text-slate-600' : 'bg-rose-100 text-rose-700'}">${ngWord}</div>
-                  <div class="text-[10px] font-bold text-slate-500">${pl.alive ? '생존중' : '탈락'}</div>
+                <div class="royal-subcard p-2.5 rounded-2xl flex flex-col items-center gap-1 ${!p.alive ? 'opacity-40 grayscale' : ''}">
+                  ${renderAvatarBadgeHtml(p.outfit, 'w-9 h-9 text-lg')}
+                  <div class="text-xs font-black text-slate-900">${escapeHtml(p.name)}</div>
+                  <div class="px-2.5 py-0.5 rounded-full text-xs font-black ${isMe ? 'bg-slate-800 text-slate-300' : 'bg-rose-600 text-white'}">
+                    ${isMe ? '🔒 내 금기어(비밀)' : `금기어: "${escapeHtml(ngWord)}"`}
+                  </div>
                 </div>
               `;
             }).join('')}
@@ -3810,31 +3975,39 @@
       // 9) BOMB WORD
       else if (pState.modeId === 'bombword') {
         const holder = AppState.room.players[pState.holderIndex];
-        const amHolder = holder && holder.id === AppState.myId;
-        turnText.textContent = `💣 폭탄 보유자: ${holder?.name || ''} · 초성 [${pState.targetCho}]`;
-        roundText.textContent = `폭발까지 ${Math.ceil(pState.fuseTimer)}초`;
-        if (amHolder) inputBar.classList.remove('hidden');
+        turnText.textContent = `💣 폭탄 보유자: ${holder?.name || ''}`;
+        roundText.textContent = `폭발까지 ${Math.max(0, pState.fuseTimer).toFixed(1)}초`;
+        if (holder && holder.id === AppState.myId) {
+          inputBar.classList.remove('hidden');
+          document.getElementById('partyTextInput').placeholder = `초성 [${pState.targetCho}] 단어 입력!`;
+        }
         body.innerHTML = `
-          <div class="p-4 rounded-2xl bg-gradient-to-r from-rose-50 via-amber-50 to-orange-50 border-2 border-rose-200 text-center space-y-2">
-            <div class="text-4xl">💣</div>
-            <div class="font-game text-4xl text-rose-600 tracking-widest">${pState.targetCho}</div>
-            <div class="text-xs font-black text-slate-700">${escapeHtml(pState.lastActionLog)}</div>
-            <div class="text-[11px] font-bold text-slate-400">사용된 단어: ${pState.usedWords.join(', ') || '없음'}</div>
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 text-white flex items-center justify-between shadow-lg">
+            <div>
+              <div class="text-xs font-black opacity-90">목표 초성</div>
+              <div class="font-game text-4xl tracking-widest">${escapeHtml(pState.targetCho)}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs font-black opacity-90">도화선</div>
+              <div class="font-game text-3xl">${Math.max(0, pState.fuseTimer).toFixed(1)}s</div>
+            </div>
           </div>
+          <div class="text-xs font-bold text-slate-600">${escapeHtml(pState.lastActionLog)}</div>
         `;
       }
 
       // 10) WORD QUIZ
       else if (pState.modeId === 'wordquiz') {
-        const q = pState.questions[pState.qIndex] || PRESET_WORDQUIZ[0];
-        turnText.textContent = `💡 스피드 낱말퀴즈 (${pState.qIndex + 1}/${pState.questions.length}번 문제)`;
-        roundText.textContent = `남은 시간 ${Math.ceil(pState.qTimer)}초`;
+        const curQ = pState.questions[pState.qIndex] || pState.questions[0];
+        turnText.textContent = `💡 힌트: ${escapeHtml(curQ.hint)}`;
+        roundText.textContent = `문제 ${pState.qIndex + 1}/${pState.questions.length} · ${Math.ceil(pState.qTimer)}초`;
         inputBar.classList.remove('hidden');
+        document.getElementById('partyTextInput').placeholder = '정답 단어를 빠르게 입력하세요!';
         body.innerHTML = `
-          <div class="p-4 rounded-2xl bg-indigo-50 border-2 border-indigo-200 text-center space-y-2">
-            <div class="text-xs font-black text-indigo-600">초성 힌트: [${q.prompt}]</div>
-            <div class="font-game text-2xl text-slate-900">"${escapeHtml(q.hint)}"</div>
-            <div class="text-xs font-bold text-slate-500">아래 입력창에 정답 단어를 빠르게 입력하세요!</div>
+          <div class="p-4 rounded-2xl bg-indigo-50 border-2 border-indigo-200 text-center space-y-1">
+            <div class="text-xs font-black text-indigo-600">초성 / 단서</div>
+            <div class="font-game text-4xl text-slate-900 tracking-widest">${escapeHtml(curQ.prompt)}</div>
+            <div class="text-xs font-bold text-slate-600">${escapeHtml(curQ.hint)}</div>
           </div>
         `;
       }
@@ -3842,17 +4015,25 @@
       // 11) WORD CHAIN
       else if (pState.modeId === 'wordchain') {
         const curP = AppState.room.players[pState.turnIndex];
-        const isMyTurn = curP && curP.id === AppState.myId;
-        const needChar = pState.currentWord.slice(-1);
-        turnText.textContent = `🔤 ${curP?.name || ''} 님의 끝말잇기 차례 ('${needChar}' 시작)`;
-        roundText.textContent = `${Math.ceil(pState.turnTime)}초`;
-        if (isMyTurn) inputBar.classList.remove('hidden');
+        const reqChar = pState.currentWord.slice(-1);
+        turnText.textContent = `${curP?.name || ''} 님의 끝말잇기 ('${reqChar}' 시작)`;
+        roundText.textContent = `남은 시간 ${Math.ceil(pState.turnTime)}초`;
+        if (curP && curP.id === AppState.myId) {
+          inputBar.classList.remove('hidden');
+          document.getElementById('partyTextInput').placeholder = `'${reqChar}'(으)로 시작하는 단어 입력!`;
+        }
         body.innerHTML = `
-          <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-200 text-center space-y-2">
-            <div class="text-xs font-black text-emerald-700">현재 제시어</div>
-            <div class="font-game text-3xl text-slate-900">${escapeHtml(pState.currentWord)} → <span class="text-rose-600 underline">${needChar}</span></div>
-            <div class="text-[11px] font-bold text-slate-500">이어진 단어: ${pState.usedWords.slice(-6).join(' → ')}</div>
+          <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-200 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-black text-emerald-700">현재 단어</div>
+              <div class="font-game text-3xl text-slate-900">${escapeHtml(pState.currentWord)}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs font-black text-rose-600">이어갈 첫 글자</div>
+              <div class="font-game text-4xl text-rose-600">'${escapeHtml(reqChar)}'</div>
+            </div>
           </div>
+          <div class="text-xs font-bold text-slate-500 truncate">사용된 단어: ${pState.usedWords.slice(-6).map(escapeHtml).join(' → ')}</div>
         `;
       }
 
@@ -3860,86 +4041,135 @@
       else if (pState.modeId === 'futures') {
         futuresEndBtn.classList.remove('hidden');
         const coin = pState.coins[pState.selectedCoin] || Object.values(pState.coins)[0];
-        const myPos = coin.positions[AppState.myId];
-        const myWallet = pState.wallets[AppState.myId] ?? 0;
         const myEquity = Math.round(PartyEngine.getPlayerTotalEquity(AppState.myId));
-        turnText.textContent = `📈 ${coin.name} (${coin.symbol}/USD) · $${coin.price.toFixed(2)}`;
-        roundText.textContent = `내 자산 $${myEquity.toLocaleString()} (현금 $${Math.round(myWallet).toLocaleString()})`;
+        const myPos = coin.positions[AppState.myId];
+        turnText.textContent = `내 총 평가자산: $${myEquity.toLocaleString()} (현금 $${Math.round(pState.wallets[AppState.myId] || 0).toLocaleString()})`;
+        roundText.textContent = `레버리지 ${pState.leverage}x · 시간제한 없음`;
 
-        const tabsHtml = Object.values(pState.coins).map(c => {
-          const active = c.symbol === pState.selectedCoin;
-          const firstP = c.candles[0]?.open || c.price;
-          const pct = (((c.price - firstP) / firstP) * 100).toFixed(2);
-          return `<button onclick="selectFuturesCoin('${c.symbol}')" class="px-3 py-1.5 rounded-xl text-xs font-black ${active ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 border border-slate-200'}">${c.symbol} <span class="${parseFloat(pct) >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${pct}%</span></button>`;
+        const coinTabsHtml = Object.values(pState.coins).map(c => {
+          const active = c.symbol === coin.symbol;
+          const lastC = c.candles[c.candles.length - 1];
+          const up = lastC && lastC.close >= lastC.open;
+          return `
+            <button onclick="selectFuturesCoin('${c.symbol}')" class="px-3 py-1.5 rounded-xl border text-left ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-800 border-slate-200'}">
+              <div class="text-xs font-black">${c.symbol} <span class="text-[10px] opacity-75">${c.name}</span></div>
+              <div class="text-xs font-bold ${up ? 'text-emerald-400' : 'text-rose-400'}">$${c.price.toFixed(2)}</div>
+            </button>
+          `;
         }).join('');
 
-        const levBtns = [5, 10, 20, 50].map(lv => `<button onclick="setFuturesLeverage(${lv})" class="px-2.5 py-1 rounded-lg text-xs font-black ${pState.leverage === lv ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">${lv}x</button>`).join('');
+        const candles = coin.candles.slice(-28);
+        const minP = Math.min(...candles.map(x => x.low));
+        const maxP = Math.max(...candles.map(x => x.high));
+        const spanP = Math.max(0.01, maxP - minP);
+        const svgCandles = candles.map((cd, i) => {
+          const x = 12 + i * 13.2;
+          const yHigh = 120 - ((cd.high - minP) / spanP) * 100;
+          const yLow = 120 - ((cd.low - minP) / spanP) * 100;
+          const yOpen = 120 - ((cd.open - minP) / spanP) * 100;
+          const yClose = 120 - ((cd.close - minP) / spanP) * 100;
+          const isBull = cd.close >= cd.open;
+          const col = isBull ? '#10b981' : '#f43f5e';
+          const topY = Math.min(yOpen, yClose);
+          const h = Math.max(2, Math.abs(yClose - yOpen));
+          return `<line x1="${x + 4}" y1="${yHigh}" x2="${x + 4}" y2="${yLow}" stroke="${col}" stroke-width="1.5"/><rect x="${x}" y="${topY}" width="8" height="${h}" fill="${col}" rx="1"/>`;
+        }).join('');
 
-        let posBox = `<div class="text-xs font-bold text-slate-500">현재 ${coin.symbol} 오픈 포지션 없음</div>`;
+        let posBoxHtml = `<div class="text-xs font-bold text-slate-500">현재 [${coin.symbol}] 보유 포지션 없음</div>`;
         if (myPos) {
           const roiPct = ((myPos.side === 'LONG' ? (coin.price - myPos.entryPrice) / myPos.entryPrice : (myPos.entryPrice - coin.price) / myPos.entryPrice) * myPos.leverage * 100);
-          const pnlUsd = Math.round(myPos.margin * (roiPct / 100));
-          posBox = `
-            <div class="flex items-center justify-between gap-2 bg-slate-900 text-white p-2.5 rounded-xl">
+          const pnlDollar = Math.round(myPos.margin * (roiPct / 100));
+          posBoxHtml = `
+            <div class="flex items-center justify-between gap-2 bg-slate-100 p-2.5 rounded-xl">
               <div class="text-xs font-black">
-                <span class="${myPos.side === 'LONG' ? 'text-emerald-400' : 'text-rose-400'}">${myPos.side} ${myPos.leverage}x</span> · 진입 $${myPos.entryPrice.toFixed(2)} ·
-                손익 <span class="${pnlUsd >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${pnlUsd >= 0 ? '+' : ''}$${pnlUsd.toLocaleString()} (${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(1)}%)</span>
+                <span class="${myPos.side === 'LONG' ? 'text-emerald-600' : 'text-rose-600'}">${myPos.side} ${myPos.leverage}x</span> · 진입 $${myPos.entryPrice.toFixed(2)} ·
+                <span class="${pnlDollar >= 0 ? 'text-emerald-600' : 'text-rose-600'}">손익 ${pnlDollar >= 0 ? '+' : ''}$${pnlDollar.toLocaleString()} (${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(1)}%)</span>
               </div>
-              <button onclick="PartyEngine.closeFuturesPosition('${AppState.myId}','${coin.symbol}')" class="btn-3d-gold px-3 py-1 rounded-lg text-xs font-black">포지션 청산</button>
+              <button onclick="PartyEngine.closeFuturesPosition('${AppState.myId}', '${coin.symbol}')" class="btn-3d-gold px-3 py-1.5 rounded-xl text-xs font-black">포지션 청산</button>
             </div>
           `;
         }
 
         body.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap gap-1.5">${tabsHtml}</div>
-            <div class="flex items-center gap-1">${levBtns}</div>
+            <div class="flex flex-wrap gap-1.5">${coinTabsHtml}</div>
+            <div class="flex items-center gap-1">
+              ${[5, 10, 20, 50].map(lev => `<button onclick="setFuturesLeverage(${lev})" class="px-2 py-1 rounded-lg text-xs font-black ${pState.leverage === lev ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">${lev}x</button>`).join('')}
+            </div>
           </div>
-          <div class="rounded-2xl bg-slate-950 p-2 border border-slate-800">${renderCandlesSvg(coin.candles)}</div>
-          ${posBox}
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="PartyEngine.openFuturesPosition('${AppState.myId}','LONG')" class="btn-3d-green py-2.5 rounded-xl text-xs font-black">📈 LONG 매수 (${pState.leverage}x)</button>
-            <button onclick="PartyEngine.openFuturesPosition('${AppState.myId}','SHORT')" class="btn-3d-rose py-2.5 rounded-xl text-xs font-black">📉 SHORT 매도 (${pState.leverage}x)</button>
+          <svg viewBox="0 0 385 135" class="w-full h-32 rounded-2xl bg-slate-950 border border-slate-800">${svgCandles}</svg>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-slate-600">${escapeHtml(pState.lastActionLog)}</div>
+            <div class="flex gap-2">
+              <button onclick="PartyEngine.openFuturesPosition('${AppState.myId}', 'LONG')" class="btn-3d-green px-4 py-2 rounded-xl text-xs font-black">📈 LONG 매수</button>
+              <button onclick="PartyEngine.openFuturesPosition('${AppState.myId}', 'SHORT')" class="btn-3d-rose px-4 py-2 rounded-xl text-xs font-black">📉 SHORT 매도</button>
+            </div>
           </div>
+          ${posBoxHtml}
         `;
       }
     }
 
-    function selectFuturesCoin(sym) {
-      if (AppState.game.party) { AppState.game.party.selectedCoin = sym; renderPartyStage(); }
+    // --- EASEL & RUMMIKUB HELPERS ---
+    function setEaselColor(col) { if (AppState.game.party) AppState.game.party.brushColor = col; }
+    function clearEaselStrokes() {
+      if (!AppState.game.party) return;
+      AppState.game.party.strokes = [];
+      redrawEaselStrokes([]);
+      NetPeer.relayCanvasControl({ kind: 'CLEAR_STROKES' });
     }
-    function setFuturesLeverage(lv) {
-      if (AppState.game.party) { AppState.game.party.leverage = lv; renderPartyStage(); }
+    function appendFastStrokeDom(s) {
+      const svg = document.getElementById('easelSvg');
+      if (!svg || !s) return;
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', s.x1); line.setAttribute('y1', s.y1);
+      line.setAttribute('x2', s.x2); line.setAttribute('y2', s.y2);
+      line.setAttribute('stroke', s.color || '#1e293b');
+      line.setAttribute('stroke-width', s.size || 4);
+      line.setAttribute('stroke-linecap', 'round');
+      svg.appendChild(line);
     }
-    function endCryptoFuturesSession() {
-      const pState = AppState.game.party;
-      if (!pState || pState.modeId !== 'futures') return;
-      AppState.room.players.forEach(p => {
-        Object.keys(pState.coins).forEach(sym => { if (pState.coins[sym].positions[p.id]) PartyEngine.closeFuturesPosition(p.id, sym); });
-        p.score = Math.max(0, Math.round(PartyEngine.getPlayerTotalEquity(p.id)));
-      });
-      const winner = [...AppState.room.players].sort((a, b) => b.score - a.score)[0];
-      finishSurvivalRound(winner);
+    function redrawEaselStrokes(strokes) {
+      const svg = document.getElementById('easelSvg');
+      if (!svg) return;
+      svg.innerHTML = '';
+      (strokes || []).forEach(appendFastStrokeDom);
     }
-
-    function renderCandlesSvg(candles) {
-      if (!candles || candles.length === 0) return '';
-      const w = 420, h = 120;
-      const maxP = Math.max(...candles.map(c => c.high));
-      const minP = Math.min(...candles.map(c => c.low));
-      const span = Math.max(0.01, maxP - minP);
-      const stepX = w / candles.length;
-      const yOf = (val) => h - 10 - ((val - minP) / span) * (h - 20);
-      const bars = candles.map((c, i) => {
-        const x = i * stepX + stepX * 0.5;
-        const isUp = c.close >= c.open;
-        const col = isUp ? '#10b981' : '#f43f5e';
-        const topY = yOf(Math.max(c.open, c.close));
-        const botY = yOf(Math.min(c.open, c.close));
-        const bodyH = Math.max(2, botY - topY);
-        return `<line x1="${x}" y1="${yOf(c.high)}" x2="${x}" y2="${yOf(c.low)}" stroke="${col}" stroke-width="1.2"/><rect x="${x - stepX * 0.28}" y="${topY}" width="${Math.max(2, stepX * 0.56)}" height="${bodyH}" fill="${col}"/>`;
-      }).join('');
-      return `<svg viewBox="0 0 ${w} ${h}" class="w-full h-28">${bars}</svg>`;
+    function applyRemoteCanvasControl(msg) {
+      if (msg.action?.kind === 'CLEAR_STROKES' && AppState.game.party) {
+        AppState.game.party.strokes = [];
+        redrawEaselStrokes([]);
+      }
+    }
+    function bindEaselPointerEvents(canDraw, oneStrokeOnly = false) {
+      const svg = document.getElementById('easelSvg');
+      if (!svg || !canDraw) return;
+      let drawing = false, lastPt = null;
+      const toSvgPt = (e) => {
+        const rect = svg.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: ((cx - rect.left) / rect.width) * 400, y: ((cy - rect.top) / rect.height) * 165 };
+      };
+      const onDown = (e) => { drawing = true; lastPt = toSvgPt(e); };
+      const onMove = (e) => {
+        if (!drawing || !lastPt) return;
+        const pt = toSvgPt(e);
+        const col = AppState.game.party?.brushColor || '#1e293b';
+        const stroke = { x1: lastPt.x, y1: lastPt.y, x2: pt.x, y2: pt.y, color: col, size: 4.5 };
+        if (AppState.game.party?.strokes) AppState.game.party.strokes.push(stroke);
+        appendFastStrokeDom(stroke);
+        NetPeer.relayDrawStroke(stroke);
+        lastPt = pt;
+        if (oneStrokeOnly) {
+          drawing = false; lastPt = null;
+          dispatchPartyAction({ kind: 'FAKE_ONE_STROKE_DONE' });
+        }
+      };
+      const onUp = () => { drawing = false; lastPt = null; };
+      svg.addEventListener('pointerdown', onDown);
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
     }
 
     function toggleRummiTile(tileId) {
@@ -3952,61 +4182,17 @@
       renderPartyStage();
     }
 
-    function renderStrokesSvg(strokes) {
-      return (strokes || []).map(s => `<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${s.color || '#1e293b'}" stroke-width="${s.size || 4}" stroke-linecap="round"/>`).join('');
+    function selectFuturesCoin(sym) {
+      if (AppState.game.party) { AppState.game.party.selectedCoin = sym; renderPartyStage(); }
     }
-    function appendFastStrokeDom(stroke) {
-      const svg = document.getElementById('easelSvgCanvas');
-      if (!svg || typeof document.createElementNS === 'undefined') return;
-      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      line.setAttribute('x1', stroke.x1); line.setAttribute('y1', stroke.y1);
-      line.setAttribute('x2', stroke.x2); line.setAttribute('y2', stroke.y2);
-      line.setAttribute('stroke', stroke.color || '#1e293b');
-      line.setAttribute('stroke-width', stroke.size || 4);
-      line.setAttribute('stroke-linecap', 'round');
-      svg.appendChild(line);
+    function setFuturesLeverage(lev) {
+      if (AppState.game.party) { AppState.game.party.leverage = lev; renderPartyStage(); }
     }
-    function setBrushColor(col) { if (AppState.game.party) AppState.game.party.brushColor = col; }
-    function clearEaselCanvas(relay = false) {
-      if (!AppState.game.party) return;
-      AppState.game.party.strokes = [];
-      renderPartyStage();
-      if (relay) NetPeer.relayCanvasControl({ kind: 'CLEAR' });
-    }
-    function applyRemoteCanvasControl(msg) {
-      if (msg.action?.kind === 'CLEAR' && AppState.game.party) { AppState.game.party.strokes = []; renderPartyStage(); }
-    }
-
-    function bindEaselDrawingEvents(singleStrokeOnly = false) {
-      const svg = document.getElementById('easelSvgCanvas');
-      if (!svg) return;
-      let drawing = false, lastPt = null;
-      const getPt = (evt) => {
-        const rect = svg.getBoundingClientRect();
-        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
-        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
-        return { x: ((clientX - rect.left) / Math.max(1, rect.width)) * 400, y: ((clientY - rect.top) / Math.max(1, rect.height)) * 175 };
-      };
-      const onDown = (evt) => { evt.preventDefault(); drawing = true; lastPt = getPt(evt); };
-      const onMove = (evt) => {
-        if (!drawing || !lastPt) return;
-        evt.preventDefault();
-        const pt = getPt(evt);
-        const pState = AppState.game.party;
-        const stroke = { x1: lastPt.x, y1: lastPt.y, x2: pt.x, y2: pt.y, color: pState.brushColor || '#1e293b', size: pState.brushSize || 4 };
-        pState.strokes.push(stroke);
-        appendFastStrokeDom(stroke);
-        NetPeer.relayDrawStroke(stroke);
-        lastPt = pt;
-        if (singleStrokeOnly) {
-          drawing = false; pState.drewThisTurn = true;
-          if (NetPeer.isHostNode) { PartyEngine.advanceFakeArtistTurn(); renderPartyStage(); NetPeer.broadcastPartySnapshot(); }
-          else NetPeer.sendToHost({ type: 'PARTY_ACTION', playerId: AppState.myId, action: { kind: 'FAKE_ONE_STROKE_DONE' } });
-        }
-      };
-      const onUp = () => { drawing = false; lastPt = null; };
-      svg.addEventListener('mousedown', onDown); svg.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
-      svg.addEventListener('touchstart', onDown, { passive: false }); svg.addEventListener('touchmove', onMove, { passive: false }); window.addEventListener('touchend', onUp);
+    function endCryptoFuturesSession() {
+      if (!AppState.game.running || AppState.game.party?.modeId !== 'futures') return;
+      AppState.room.players.forEach(p => { p.score = Math.max(0, Math.round(PartyEngine.getPlayerTotalEquity(p.id))); });
+      const ranked = [...AppState.room.players].sort((a, b) => b.score - a.score);
+      finishSurvivalRound(ranked[0] || AppState.room.players[0]);
     }
 
     function submitPartyTextInput() {
@@ -4014,19 +4200,11 @@
       const text = input.value.trim();
       if (!text) return;
       input.value = '';
-      const pState = AppState.game.party;
-      if (!pState) return;
-      if (pState.modeId === 'catchmind') {
-        const me = AppState.room.players.find(p => p.id === AppState.myId);
-        if (NetPeer.isHostNode) PartyEngine.handleCatchMindGuess(me, text);
-        else { appendChatMessage(me?.name || '나', text, 'user', AppState.myId); NetPeer.sendToHost({ type: 'PARTY_ACTION', playerId: AppState.myId, action: { kind: 'TEXT_SUBMIT', text } }); }
-      } else {
-        dispatchPartyAction({ kind: 'TEXT_SUBMIT', text });
-      }
+      dispatchPartyAction({ kind: 'TEXT_SUBMIT', text });
     }
 
     // =======================================================================
-    // 7. MATCH LIFECYCLE, HUD, SPECTATOR & PODIUM
+    // 7. MATCH LIFECYCLE, HUD, SPECTATOR & PODIUM RESULT
     // =======================================================================
     function hostStartGame() {
       if (!isMeHost()) return showToast('🔒 방장만 게임을 시작할 수 있습니다.');
@@ -4034,44 +4212,53 @@
       SoundEngine.startBgm();
 
       const modeId = AppState.room.selectedMode;
-      const mode = GAME_MODES[modeId] || GAME_MODES.bluemarble;
-      AppState.room.players.forEach(p => { p.alive = true; p.score = 0; p.elimRank = null; });
-      AppState.game = { running: true, ended: false, elapsed: 0, spectatingId: null, elimCounter: 0, botActionTimer: 0, party: null };
+      AppState.room.players.forEach(p => { p.alive = true; p.score = 0; p._elimOrder = 999; });
+      AppState.game.running = true;
+      AppState.game.ended = false;
+      AppState.game.elapsed = 0;
+      AppState.game.spectatingId = null;
+      AppState.game.elimCounter = 0;
+      AppState.game.botActionTimer = 0;
 
-      if (mode.stageType === '3d') {
-        document.getElementById('partyStagePanel').classList.add('hidden');
-        document.getElementById('arcadeControlsContainer').classList.remove('hidden');
-        configureArcadeButtonsForMode(mode);
+      const modeDef = GAME_MODES[modeId];
+      if (modeDef.stageType === '3d') {
         ThreeWorld.start3DMode(modeId, AppState.room.players);
         PartyEngine.stop();
+        AppState.game.party = null;
       } else {
-        document.getElementById('arcadeControlsContainer').classList.add('hidden');
-        document.getElementById('partyStagePanel').classList.remove('hidden');
         ThreeWorld.setStageForMode(modeId);
         PartyEngine.start(modeId);
       }
 
+      if (NetPeer.isHostNode) {
+        NetPeer.broadcastToGuests({
+          type: 'GAME_START',
+          room: AppState.room,
+          partySnapshot: AppState.game.party ? serializePartyState(AppState.game.party) : null
+        });
+      }
+
       enterGameHudScreen();
       triggerBotChatReaction('start');
-      if (NetPeer.isHostNode) {
-        NetPeer.broadcastToGuests({ type: 'GAME_START', room: AppState.room, partySnapshot: AppState.game.party ? serializePartyState(AppState.game.party) : null });
-      }
     }
 
     function startClientMatchFromHost(partySnapshot) {
       SoundEngine.init();
       SoundEngine.startBgm();
       const modeId = AppState.room.selectedMode;
-      const mode = GAME_MODES[modeId] || GAME_MODES.bluemarble;
-      AppState.game = { running: true, ended: false, elapsed: 0, spectatingId: null, elimCounter: 0, botActionTimer: 0, party: null };
-      if (mode.stageType === '3d') {
-        document.getElementById('partyStagePanel').classList.add('hidden');
-        document.getElementById('arcadeControlsContainer').classList.remove('hidden');
-        configureArcadeButtonsForMode(mode);
+      AppState.room.players.forEach(p => { p.alive = true; p._elimOrder = 999; });
+      AppState.game.running = true;
+      AppState.game.ended = false;
+      AppState.game.elapsed = 0;
+      AppState.game.spectatingId = null;
+      AppState.game.elimCounter = 0;
+
+      const modeDef = GAME_MODES[modeId];
+      if (modeDef.stageType === '3d') {
         ThreeWorld.start3DMode(modeId, AppState.room.players);
+        PartyEngine.stop();
+        AppState.game.party = null;
       } else {
-        document.getElementById('arcadeControlsContainer').classList.add('hidden');
-        document.getElementById('partyStagePanel').classList.remove('hidden');
         ThreeWorld.setStageForMode(modeId);
         PartyEngine.start(modeId, partySnapshot);
       }
@@ -4085,51 +4272,74 @@
       document.getElementById('gameHudView').classList.remove('hidden');
       document.getElementById('spectatorBanner').classList.add('hidden');
       document.getElementById('hostForceLobbyBtn').classList.toggle('hidden', !isMeHost());
+
+      const modeDef = GAME_MODES[AppState.room.selectedMode];
+      document.getElementById('hudMetricLabel').textContent = modeDef.metricLabel;
+      document.getElementById('hudPrimaryUnit').textContent = modeDef.unit;
+      document.getElementById('hudPressureLabel').textContent = modeDef.pressureLabel;
+
+      const is3D = modeDef.stageType === '3d';
+      document.getElementById('partyStagePanel').classList.toggle('hidden', is3D);
+      document.getElementById('arcadeControlsContainer').classList.toggle('hidden', !is3D);
+
+      if (is3D) {
+        document.getElementById('btnPrimaryLabel').textContent = modeDef.primaryBtn?.[0] || '액션';
+        document.getElementById('btnPrimarySub').textContent = modeDef.primaryBtn?.[1] || 'Space / ↑';
+        const sideWrap = document.getElementById('crossySideButtons');
+        const secBtn = document.getElementById('btnActionSecondary');
+        if (modeId === 'crossy') {
+          sideWrap.classList.remove('hidden');
+          secBtn.classList.add('hidden');
+        } else {
+          sideWrap.classList.add('hidden');
+          if (modeDef.secondaryBtn) {
+            secBtn.classList.remove('hidden');
+            document.getElementById('btnSecondaryLabel').textContent = modeDef.secondaryBtn[0];
+            document.getElementById('btnSecondarySub').textContent = modeDef.secondaryBtn[1];
+          } else {
+            secBtn.classList.add('hidden');
+          }
+        }
+      }
       updateInGameHud();
     }
 
-    function configureArcadeButtonsForMode(mode) {
-      const priBtn = document.getElementById('btnActionPrimary');
-      const secBtn = document.getElementById('btnActionSecondary');
-      if (mode.primaryBtn) {
-        priBtn.classList.remove('hidden');
-        document.getElementById('btnPrimaryLabel').textContent = mode.primaryBtn[0];
-        document.getElementById('btnPrimarySub').textContent = mode.primaryBtn[1];
-      }
-      if (mode.secondaryBtn) {
-        secBtn.classList.remove('hidden');
-        document.getElementById('btnSecondaryLabel').textContent = mode.secondaryBtn[0];
-        document.getElementById('btnSecondarySub').textContent = mode.secondaryBtn[1];
-      } else {
-        secBtn.classList.add('hidden');
-      }
+    function hostForceReturnLobby() {
+      if (!isMeHost()) return;
+      PartyEngine.stop();
+      AppState.game.running = false;
+      AppState.game.ended = false;
+      ThreeWorld.clearStage();
+      if (NetPeer.isHostNode) NetPeer.broadcastToGuests({ type: 'RETURN_LOBBY', room: AppState.room });
+      enterLobbyScreen();
     }
 
-    function handlePrimaryInput(e) { if (e) e.stopPropagation(); SoundEngine.init(); ThreeWorld.triggerPrimaryAction(); }
-    function handleSecondaryInput(e) { if (e) e.stopPropagation(); SoundEngine.init(); ThreeWorld.triggerSecondaryAction(); }
-
-    function eliminatePlayer(playerId, reason = '탈락') {
+    function eliminatePlayer(playerId, reasonText = '탈락') {
       const p = AppState.room.players.find(pl => pl.id === playerId);
       if (!p || !p.alive) return;
       p.alive = false;
-      p.elimReason = reason;
-      AppState.game.elimCounter++;
-      p.elimRank = Math.max(2, AppState.room.players.length - AppState.game.elimCounter + 1);
+      p._elimOrder = AppState.game.elimCounter++;
+
+      const st3 = ThreeWorld.modeState;
+      if (st3 && st3.actors && st3.actors[playerId]) st3.actors[playerId].mesh.visible = false;
 
       if (playerId === AppState.myId) {
         SoundEngine.sfxEliminated();
-        document.getElementById('arcadeControlsContainer').classList.add('hidden');
         document.getElementById('spectatorBanner').classList.remove('hidden');
-        document.getElementById('spectatorReasonText').textContent = reason;
+        document.getElementById('spectatorReasonText').textContent = reasonText;
         cycleSpectatorTarget(1);
+        showToast(`💀 ${reasonText} · 관전 모드로 전환됩니다.`);
       } else {
-        showToast(`💥 ${p.name} 님 탈락! (${reason})`);
-        if (Math.random() < 0.45) triggerBotChatReaction('elim');
+        showToast(`💥 ${p.name} 님 탈락 (${reasonText})`);
+      }
+
+      if (NetPeer.isHostNode) {
+        NetPeer.broadcastToGuests({ type: 'PLAYER_3D_SYNC', playerId: p.id, score: p.score, alive: false, elimReason: reasonText });
       }
 
       const aliveList = AppState.room.players.filter(pl => pl.alive);
-      if (aliveList.length <= 1 && AppState.room.players.length > 1) {
-        finishSurvivalRound(aliveList[0] || AppState.room.players[0]);
+      if (aliveList.length <= 1 && NetPeer.isHostNode) {
+        finishSurvivalRound(aliveList[0] || p);
       }
       updateInGameHud();
     }
@@ -4139,119 +4349,68 @@
       if (candidates.length === 0) return;
       const curIdx = candidates.findIndex(p => p.id === AppState.game.spectatingId);
       const nextIdx = (curIdx + delta + candidates.length) % candidates.length;
-      AppState.game.spectatingId = candidates[nextIdx].id;
-      document.getElementById('spectatingTargetName').textContent = candidates[nextIdx].name;
-      updateInGameHud();
+      const target = candidates[nextIdx];
+      AppState.game.spectatingId = target.id;
+      document.getElementById('spectatingTargetName').textContent = target.name;
     }
 
-    function updateInGameHud() {
-      const mode = GAME_MODES[AppState.room.selectedMode] || GAME_MODES.bluemarble;
-      const me = AppState.room.players.find(p => p.id === AppState.myId) || AppState.room.players[0];
-      const aliveCount = AppState.room.players.filter(p => p.alive).length;
-
-      document.getElementById('hudMetricLabel').textContent = mode.metricLabel;
-      document.getElementById('hudPrimaryScore').textContent = (me?.score ?? 0).toLocaleString();
-      document.getElementById('hudPrimaryUnit').textContent = mode.unit;
-      document.getElementById('hudAliveCount').textContent = aliveCount;
-      document.getElementById('hudTotalCount').textContent = AppState.room.players.length;
-      document.getElementById('hudPressureLabel').textContent = mode.pressureLabel;
-
-      const fill = document.getElementById('hudTimerFill');
-      const pState = AppState.game.party;
-      if (pState?.modeId === 'futures') {
-        fill.style.width = '100%';
-        fill.className = 'h-full bg-emerald-500 transition-all duration-200';
-      } else {
-        let ratio = 1;
-        if (ThreeWorld.modeState?.type === 'stairs' && me && ThreeWorld.modeState.actors[me.id]) ratio = Math.max(0, ThreeWorld.modeState.actors[me.id].timer);
-        else if (pState && typeof pState.turnTime === 'number' && pState.maxTurnTime) ratio = Math.max(0, pState.turnTime / pState.maxTurnTime);
-        else if (pState && typeof pState.phaseTimer === 'number' && pState.maxPhaseTimer) ratio = Math.max(0, pState.phaseTimer / pState.maxPhaseTimer);
-        else if (pState && typeof pState.fuseTimer === 'number' && pState.maxFuseTimer) ratio = Math.max(0, pState.fuseTimer / pState.maxFuseTimer);
-        else if (pState && typeof pState.qTimer === 'number' && pState.maxQTimer) ratio = Math.max(0, pState.qTimer / pState.maxQTimer);
-
-        fill.style.width = `${Math.round(ratio * 100)}%`;
-        fill.className = ratio < 0.28 ? 'h-full timer-urgent transition-all duration-200' : 'h-full bg-emerald-500 transition-all duration-200';
-      }
-
-      const now = Date.now();
-      const activeTurnPlayerId = getCurrentTurnPlayerId();
-      document.getElementById('seatedAvatarsBar').innerHTML = AppState.room.players.map(p => {
-        const bubble = AppState.activeSpeechBubbles[p.id];
-        const showBubble = bubble && bubble.expiresAt > now;
-        const isTurn = activeTurnPlayerId === p.id && p.alive;
-        return `
-          <div class="royal-subcard p-1.5 rounded-2xl flex items-center gap-1.5 relative ${isTurn ? 'active-turn-seat' : ''} ${!p.alive ? 'opacity-45 grayscale' : ''}">
-            ${showBubble ? `<div class="speech-bubble -top-9 left-1/2 -translate-x-1/2 absolute px-2.5 py-1 text-[10px] font-black whitespace-nowrap z-30">${escapeHtml(bubble.text)}</div>` : ''}
-            ${renderAvatarBadgeHtml(p.outfit, 'w-8 h-8 text-base shrink-0')}
-            <div class="min-w-0 flex-1">
-              <div class="text-[11px] font-black text-slate-900 truncate">${escapeHtml(p.name)}</div>
-              <div class="text-[10px] font-bold text-indigo-700 truncate">${(p.score ?? 0).toLocaleString()}${mode.unit}</div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function getCurrentTurnPlayerId() {
-      const pState = AppState.game.party;
-      if (!pState) return null;
-      if (['bluemarble', 'yut', 'rummikub', 'onecard', 'wordchain'].includes(pState.modeId)) return AppState.room.players[pState.turnIndex]?.id || null;
-      if (pState.modeId === 'omok') return pState.turnColor === 1 ? pState.blackId : pState.whiteId;
-      if (pState.modeId === 'catchmind') return AppState.room.players[pState.drawerIndex]?.id || null;
-      if (pState.modeId === 'bombword') return AppState.room.players[pState.holderIndex]?.id || null;
-      return null;
-    }
-
-    function finishSurvivalRound(championPlayer, fromRemote = false) {
+    function finishSurvivalRound(champion, fromNetwork = false) {
       if (AppState.game.ended) return;
       AppState.game.ended = true;
       AppState.game.running = false;
       PartyEngine.stop();
       SoundEngine.sfxVictory();
-      triggerBotChatReaction('win');
 
       const sorted = [...AppState.room.players].sort((a, b) => {
-        if (a.alive && !b.alive) return -1;
-        if (!a.alive && b.alive) return 1;
-        if (a.elimRank && b.elimRank) return a.elimRank - b.elimRank;
-        return (b.score ?? 0) - (a.score ?? 0);
+        if (champion && a.id === champion.id) return -1;
+        if (champion && b.id === champion.id) return 1;
+        if (a.alive !== b.alive) return a.alive ? -1 : 1;
+        if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
+        return (b._elimOrder || 0) - (a._elimOrder || 0);
       });
-      const champ = championPlayer || sorted[0];
 
-      if (!fromRemote && AppState.currentUser) {
-        const myRankIdx = sorted.findIndex(p => p.id === AppState.myId);
-        const reward = myRankIdx === 0 ? 250 : (myRankIdx === 1 ? 120 : 60);
+      const winner = sorted[0] || AppState.room.players[0];
+      const myRank = sorted.findIndex(p => p.id === AppState.myId);
+
+      if (AppState.currentUser && !fromNetwork) {
+        const reward = myRank === 0 ? 250 : (myRank === 1 ? 120 : (myRank === 2 ? 70 : 35));
         AppState.currentUser.coins += reward;
-        if (myRankIdx === 0) AppState.currentUser.wins = (AppState.currentUser.wins || 0) + 1;
+        if (myRank === 0) AppState.currentUser.wins = (AppState.currentUser.wins || 0) + 1;
         saveCurrentUserAccount();
-        showToast(`💰 경기 보상 +${reward}G 지급!`);
+        showToast(`🏆 경기 종료! +${reward} G 획득!`);
       }
 
-      if (NetPeer.isHostNode && !fromRemote) NetPeer.broadcastToGuests({ type: 'GAME_RESULT', champion: champ, players: AppState.room.players });
+      if (NetPeer.isHostNode && !fromNetwork) {
+        NetPeer.broadcastToGuests({ type: 'GAME_RESULT', players: AppState.room.players, champion: winner });
+      }
 
-      const mode = GAME_MODES[AppState.room.selectedMode] || GAME_MODES.bluemarble;
-      document.getElementById('resultWinnerHeadline').textContent = `👑 ${champ?.name || '우승자'} 우승!`;
-      document.getElementById('resultModeSubtext').textContent = `${mode.icon} ${mode.name} 최종 결과`;
+      const modeDef = GAME_MODES[AppState.room.selectedMode];
+      document.getElementById('resultWinnerHeadline').textContent = `👑 ${winner?.name || '우승자'} 우승!`;
+      document.getElementById('resultModeSubtext').textContent = `${modeDef.icon} ${modeDef.name} 최종 결과`;
 
       const podiumOrder = [sorted[1], sorted[0], sorted[2]].filter(Boolean);
       const heights = ['h-24', 'h-32', 'h-20'];
-      const medals = ['🥈 2위', '👑 1위', '🥉 3위'];
+      const medals = ['🥈 2위', '🥇 1위', '🥉 3위'];
       document.getElementById('podiumGrid').innerHTML = podiumOrder.map((p, idx) => `
-        <div class="royal-subcard ${heights[idx]} p-2 rounded-2xl flex flex-col items-center justify-end gap-1 ${idx === 1 ? 'border-amber-400 bg-amber-50/70' : ''}">
-          ${renderAvatarBadgeHtml(p.outfit, 'w-10 h-10 text-xl')}
-          <div class="text-xs font-black text-slate-900 truncate w-full">${escapeHtml(p.name)}</div>
-          <div class="text-[10px] font-black text-indigo-700">${medals[idx]} · ${(p.score ?? 0).toLocaleString()}${mode.unit}</div>
+        <div class="flex flex-col items-center gap-1">
+          ${renderAvatarBadgeHtml(p.outfit, 'w-11 h-11 text-2xl')}
+          <div class="text-xs font-black text-slate-900 truncate max-w-[96px]">${escapeHtml(p.name)}</div>
+          <div class="w-full ${heights[idx]} rounded-t-2xl bg-gradient-to-b from-indigo-500 to-indigo-700 text-white flex flex-col items-center justify-center shadow-md">
+            <span class="text-xs font-black">${medals[idx]}</span>
+            <span class="font-game text-sm">${p.score || 0}${modeDef.unit}</span>
+          </div>
         </div>
       `).join('');
 
-      document.getElementById('fullRankingList').innerHTML = sorted.map((p, idx) => `
-        <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-black">
-          <span>#${idx + 1} ${escapeHtml(p.name)} ${p.isBot ? '(AI)' : ''}</span>
-          <span class="text-indigo-700">${(p.score ?? 0).toLocaleString()}${mode.unit}</span>
+      document.getElementById('fullRankingList').innerHTML = sorted.map((p, i) => `
+        <div class="px-3 py-1.5 rounded-xl bg-slate-100 flex items-center justify-between text-xs font-black">
+          <span>#${i + 1} ${escapeHtml(p.name)} ${p.isBot ? '(AI)' : ''}</span>
+          <span class="text-indigo-700">${p.score || 0} ${modeDef.unit}</span>
         </div>
       `).join('');
 
       document.getElementById('resultModal').classList.remove('hidden');
+      triggerBotChatReaction('win');
     }
 
     function returnToLobbyFromResult() {
@@ -4260,22 +4419,64 @@
       enterLobbyScreen();
     }
 
-    function hostForceReturnLobby() {
-      if (!isMeHost()) return;
-      PartyEngine.stop();
-      AppState.game.running = false;
-      AppState.game.ended = true;
-      ThreeWorld.clearStage();
-      NetPeer.broadcastToGuests({ type: 'RETURN_LOBBY', room: AppState.room });
-      enterLobbyScreen();
+    function updateInGameHud() {
+      const players = AppState.room.players;
+      const aliveCount = players.filter(p => p.alive).length;
+      const me = players.find(p => p.id === AppState.myId) || players[0];
+
+      document.getElementById('hudPrimaryScore').textContent = (me?.score ?? 0).toLocaleString();
+      document.getElementById('hudAliveCount').textContent = aliveCount;
+      document.getElementById('hudTotalCount').textContent = players.length;
+
+      let pct = 100;
+      const pState = AppState.game.party;
+      const st3 = ThreeWorld.modeState;
+      if (pState) {
+        if (typeof pState.turnTime === 'number' && pState.maxTurnTime) pct = Math.max(0, Math.min(100, (pState.turnTime / pState.maxTurnTime) * 100));
+        else if (typeof pState.phaseTimer === 'number' && pState.maxPhaseTimer) pct = Math.max(0, Math.min(100, (pState.phaseTimer / pState.maxPhaseTimer) * 100));
+        else if (typeof pState.fuseTimer === 'number' && pState.maxFuseTimer) pct = Math.max(0, Math.min(100, (pState.fuseTimer / pState.maxFuseTimer) * 100));
+        else if (typeof pState.qTimer === 'number' && pState.maxQTimer) pct = Math.max(0, Math.min(100, (pState.qTimer / pState.maxQTimer) * 100));
+      } else if (st3 && st3.type === 'stairs' && st3.actors[AppState.myId]) {
+        pct = Math.max(0, Math.min(100, st3.actors[AppState.myId].timer * 100));
+      }
+
+      const fillEl = document.getElementById('hudTimerFill');
+      fillEl.style.width = pct + '%';
+      fillEl.className = `h-full transition-all duration-200 ${pct < 28 ? 'bg-rose-500 timer-urgent' : 'bg-emerald-500'}`;
+
+      const now = Date.now();
+      document.getElementById('seatedAvatarsBar').innerHTML = players.map(p => {
+        const bubble = AppState.activeSpeechBubbles[p.id];
+        const showBubble = bubble && bubble.expiresAt > now;
+        const isTurn = (pState && (players[pState.turnIndex]?.id === p.id || players[pState.holderIndex]?.id === p.id));
+        return `
+          <div class="relative royal-subcard p-1.5 rounded-2xl flex items-center gap-1.5 ${isTurn ? 'active-turn-seat' : ''} ${!p.alive ? 'opacity-45 grayscale' : ''}">
+            ${showBubble ? `<div class="speech-bubble absolute -top-9 left-1/2 -translate-x-1/2 px-2 py-0.5 text-[10px] font-black whitespace-nowrap z-30">${escapeHtml(bubble.text)}</div>` : ''}
+            ${renderAvatarBadgeHtml(p.outfit, 'w-7 h-7 text-sm shrink-0')}
+            <div class="min-w-0 flex-1 leading-tight">
+              <div class="text-[10px] font-black text-slate-900 truncate">${escapeHtml(p.name)}</div>
+              <div class="text-[9px] font-bold text-indigo-700 truncate">${p.score || 0}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     // =======================================================================
-    // 8. KEYBOARD SHORTCUTS & INITIALIZATION
+    // 8. KEYBOARD, TOUCH CONTROLS & INITIALIZATION
     // =======================================================================
+    function handlePrimaryInput(e) { if (e) e.stopPropagation(); SoundEngine.init(); ThreeWorld.triggerPrimaryAction(); }
+    function handleSecondaryInput(e) { if (e) e.stopPropagation(); SoundEngine.init(); ThreeWorld.triggerSecondaryAction(); }
+    function handleCrossyMove(dir, e) {
+      if (e) e.stopPropagation();
+      SoundEngine.init();
+      ThreeWorld._explicitCrossyDir = dir;
+      ThreeWorld.triggerSecondaryAction();
+    }
+
     window.addEventListener('keydown', (e) => {
-      const activeTag = document.activeElement?.tagName;
-      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
         if (e.key === 'Enter') {
           if (document.activeElement.id === 'lobbyChatInput') sendChatMessage('lobbyChatInput');
           else if (document.activeElement.id === 'gameChatInput') sendChatMessage('gameChatInput');
@@ -4283,29 +4484,30 @@
         }
         return;
       }
-      if (!AppState.game.running || AppState.game.ended) return;
-      if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); SoundEngine.init(); ThreeWorld.triggerPrimaryAction(); }
-      else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { e.preventDefault(); SoundEngine.init(); ThreeWorld.triggerSecondaryAction(); }
-      else if (e.code === 'ArrowLeft') {
-        e.preventDefault(); SoundEngine.init();
-        if (ThreeWorld.modeState?.type === 'stairs') ThreeWorld.stepStairsHorizontal(-1);
-        else if (ThreeWorld.modeState?.type === 'crossy') { ThreeWorld._explicitCrossyDir = -1; ThreeWorld.triggerSecondaryAction(); }
-      } else if (e.code === 'ArrowRight') {
-        e.preventDefault(); SoundEngine.init();
-        if (ThreeWorld.modeState?.type === 'stairs') ThreeWorld.stepStairsHorizontal(1);
-        else if (ThreeWorld.modeState?.type === 'crossy') { ThreeWorld._explicitCrossyDir = 1; ThreeWorld.triggerSecondaryAction(); }
+      if (AppState.screen === 'game' && AppState.game.running && GAME_MODES[AppState.room.selectedMode]?.stageType === '3d') {
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); handlePrimaryInput(e); }
+        else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { e.preventDefault(); handleSecondaryInput(e); }
+        else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+          e.preventDefault();
+          if (AppState.room.selectedMode === 'crossy') handleCrossyMove(-1, e);
+          else handleSecondaryInput(e);
+        } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+          e.preventDefault();
+          if (AppState.room.selectedMode === 'crossy') handleCrossyMove(1, e);
+          else handleSecondaryInput(e);
+        }
       }
     });
 
     window.addEventListener('DOMContentLoaded', () => {
-      ThreeWorld.init();
       initStarterCharGrid();
       renderSavedAccountsChips();
+      ThreeWorld.init();
       const lastUid = localStorage.getItem(STORAGE_KEY_LAST_USER);
-      const allAcc = loadAllAccounts();
-      if (lastUid && allAcc[lastUid]) {
-        document.getElementById('authUserIdInput').value = allAcc[lastUid].userId;
-        document.getElementById('authNicknameInput').value = allAcc[lastUid].nickname;
+      if (lastUid && loadAllAccounts()[lastUid]) {
+        const acc = loadAllAccounts()[lastUid];
+        document.getElementById('authUserIdInput').value = acc.userId;
+        document.getElementById('authNicknameInput').value = acc.nickname;
       }
     });
   </script>
