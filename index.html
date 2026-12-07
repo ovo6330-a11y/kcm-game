@@ -44,7 +44,7 @@
   <!-- 상단 통합 네비게이션: 클라우드 계정(ID/레벨/XP) + 캐릭터 + 멀티플레이 초대코드 -->
   <header class="sticky top-0 z-30 bg-slate-950/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-6 py-3">
     <div class="max-w-7xl mx-auto flex flex-col gap-2.5">
-      <!-- 1행: 타이틀 & 계정 로그인/레벨 & 멀티플레이 방 -->
+      <!-- 1행: 타이틀 & 캐릭터 & 멀티플레이 방 -->
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
           <span class="px-2.5 py-1 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 text-slate-950 font-black text-xs tracking-wider">ROYAL PARTY</span>
@@ -134,11 +134,11 @@
   <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
     <!-- 좌측 8컬럼: 선택된 게임 화면 -->
     <section class="lg:col-span-8 space-y-4">
-      <!-- 1. 모두의마블 3D 섹션 -->
+      <!-- 1. 모두의마블 3D 섹션 (AI 없음: 단독 또는 멀티 방 참여자 턴 진행) -->
       <div id="section-marble" class="game-section space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
           <div>
-            <span class="text-xs font-black text-amber-400">28칸 다이아몬드 쿼터뷰 3D</span>
+            <span class="text-xs font-black text-amber-400">28칸 다이아몬드 쿼터뷰 3D · AI 미사용 (실유저 전용)</span>
             <h2 class="text-base sm:text-lg font-black text-white">모두의마블 ROYAL</h2>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -175,7 +175,7 @@
 
         <!-- 플레이어 자산 카드 & 실시간 로그 -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div id="marblePlayersCard" class="grid grid-cols-3 gap-2"></div>
+          <div id="marblePlayersCard" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           <div id="marbleLogBox" class="h-28 overflow-y-auto rounded-2xl bg-slate-900/90 border border-slate-800 p-3 space-y-1 text-xs font-medium text-slate-300"></div>
         </div>
       </div>
@@ -248,16 +248,16 @@
         </div>
       </div>
 
-      <!-- 4. 라이어 게임 섹션 -->
+      <!-- 4. 라이어 게임 섹션 (AI 없음: 실제 참여자 카드 전용) -->
       <div id="section-liar" class="game-section hidden space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
           <div class="flex items-center gap-2">
-            <h2 class="text-base sm:text-lg font-black text-white">🕵️ 라이어 게임</h2>
+            <h2 class="text-base sm:text-lg font-black text-white">🕵️ 라이어 게임 (실유저 전용)</h2>
             <span class="my-char-badge px-2.5 py-1 rounded-xl bg-slate-800 border border-amber-400 text-xs font-black text-amber-300">🦊 여우</span>
           </div>
           <button type="button" onclick="initLiarGame()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs">새 라운드 배정</button>
         </div>
-        <div id="liarCardsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        <div id="liarCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
       </div>
 
       <!-- 5. 아케이드 5종 통합 섹션 -->
@@ -285,7 +285,7 @@
     <aside class="lg:col-span-4 flex flex-col rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden h-[460px] lg:h-[620px]">
       <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
         <span class="text-xs font-black text-amber-300">💬 실시간 파티 채팅 & 정답 입력</span>
-        <span id="chatChannelTag" class="text-[11px] font-bold text-slate-400">로컬 파티</span>
+        <span id="chatChannelTag" class="text-[11px] font-bold text-slate-400">단독 세션</span>
       </div>
       <div id="partyChatMessages" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs"></div>
       <div class="p-2.5 border-t border-slate-800 bg-slate-950/70 space-y-2">
@@ -311,15 +311,14 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const cloudBridge = {
       ready: false,
       db: null,
       auth: null,
       appId: typeof __app_id !== 'undefined' ? __app_id : 'sky-party-royal-app',
-      roomUnsub: null,
-      chatUnsub: null
+      roomUnsub: null
     };
 
     async function initCloudStorage() {
@@ -351,7 +350,6 @@
       }
     }
 
-    // 계정 프로필 영구 저장/불러오기 (RULE 1 & RULE 3 준수: /artifacts/{appId}/public/data/accounts/{accountId})
     window.cloudLoadOrCreateAccount = async function (accountId, defaultProfile) {
       if (!cloudBridge.ready || !cloudBridge.auth.currentUser) return null;
       const safeId = accountId.toLowerCase().replace(/[^a-z0-9가-힣_-]/g, '');
@@ -373,7 +371,6 @@
       await setDoc(ref, profileData, { merge: true });
     };
 
-    // 멀티플레이 방 클라우드 동기화 구독
     window.cloudSubscribeRoom = function (roomCode, onPacket) {
       if (cloudBridge.roomUnsub) {
         cloudBridge.roomUnsub();
@@ -513,11 +510,9 @@
         showToast(`✅ [${rawId}] 계정 로그인 완료!`);
       }
 
-      if (marbleState.players && marbleState.players[0]) {
-        marbleState.players[0].name = `${rawId} (Lv.${userAccount.level})`;
-        renderMarbleUI();
-      }
+      syncLocalPlayerInMarble();
       renderAccountUI();
+      initLiarGame();
     };
 
     function showToast(msg) {
@@ -529,11 +524,11 @@
       el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
-    // 멀티플레이 방 관리 (BroadcastChannel + 클라우드 실시간 동기화)
+    // 멀티플레이 방 관리 (AI 없음 · 실제 입장 유저 동기화)
     const mpState = {
       roomCode: null,
       channel: null,
-      members: new Set(),
+      members: new Map(), // name -> { name, charKey }
       lastPacketId: ''
     };
 
@@ -547,7 +542,7 @@
     function connectRoomChannel(code) {
       if (mpState.channel) mpState.channel.close();
       mpState.roomCode = code;
-      mpState.members = new Set([getDisplayName()]);
+      mpState.members = new Map([[getDisplayName(), { name: getDisplayName(), charKey: selectedCharKey }]]);
 
       if ('BroadcastChannel' in window) {
         mpState.channel = new BroadcastChannel('sky_party_room_' + code);
@@ -567,6 +562,8 @@
 
       broadcastRoomPacket({ type: 'JOIN', sender: getDisplayName(), charKey: selectedCharKey });
       updateRoomStatusUI();
+      rebuildMarblePlayersFromRoom();
+      initLiarGame();
     }
 
     function broadcastRoomPacket(payload) {
@@ -587,13 +584,17 @@
     function handleRoomPacket(pkt) {
       if (!pkt || pkt.roomCode !== mpState.roomCode) return;
       if (pkt.type === 'JOIN') {
-        mpState.members.add(pkt.sender);
+        mpState.members.set(pkt.sender, { name: pkt.sender, charKey: pkt.charKey || 'fox' });
         updateRoomStatusUI();
+        rebuildMarblePlayersFromRoom();
+        initLiarGame();
         appendChatMessage('시스템', `${pkt.sender}님이 방에 입장했습니다.`, true);
-        broadcastRoomPacket({ type: 'HERE', sender: getDisplayName() });
+        broadcastRoomPacket({ type: 'HERE', sender: getDisplayName(), charKey: selectedCharKey });
       } else if (pkt.type === 'HERE') {
-        mpState.members.add(pkt.sender);
+        mpState.members.set(pkt.sender, { name: pkt.sender, charKey: pkt.charKey || 'fox' });
         updateRoomStatusUI();
+        rebuildMarblePlayersFromRoom();
+        initLiarGame();
       } else if (pkt.type === 'CHAT') {
         appendChatMessage(pkt.sender, pkt.text, false, pkt.emoji);
       } else if (pkt.type === 'MODE') {
@@ -616,15 +617,16 @@
       const chatTag = document.getElementById('chatChannelTag');
       if (!bar) return;
       if (mpState.roomCode) {
+        const names = Array.from(mpState.members.keys());
         bar.classList.remove('hidden');
         bar.classList.add('flex');
         if (codeBadge) codeBadge.textContent = mpState.roomCode;
-        if (membersBadge) membersBadge.textContent = `참여자(${mpState.members.size}명): ${Array.from(mpState.members).join(', ')}`;
+        if (membersBadge) membersBadge.textContent = `실유저(${names.length}명): ${names.join(', ')}`;
         if (chatTag) chatTag.textContent = `방 #${mpState.roomCode}`;
       } else {
         bar.classList.add('hidden');
         bar.classList.remove('flex');
-        if (chatTag) chatTag.textContent = '로컬 파티';
+        if (chatTag) chatTag.textContent = '단독 세션';
       }
     }
 
@@ -632,7 +634,7 @@
       const code = generateRoomCode();
       connectRoomChannel(code);
       copyInviteCode();
-      appendChatMessage('시스템', `멀티 방 [${code}]이 생성되었습니다! 초대코드를 친구에게 공유하세요.`, true);
+      appendChatMessage('시스템', `멀티 방 [${code}]이 생성되었습니다! AI 없이 실제 입장 친구와 함께 플레이합니다.`, true);
     };
 
     window.joinMultiplayerRoom = function () {
@@ -653,6 +655,8 @@
       mpState.roomCode = null;
       mpState.members.clear();
       updateRoomStatusUI();
+      resetMarbleGame();
+      initLiarGame();
       showToast('멀티플레이 방에서 나왔습니다.');
     };
 
@@ -669,14 +673,7 @@
 
     function applyCharacterToAllGames() {
       const ch = getMyCharacter();
-      if (marbleState.players && marbleState.players[0]) {
-        marbleState.players[0].colorHex = ch.hex;
-        marbleState.players[0].cssColor = ch.bodyColor;
-        marbleState.players[0].charEmoji = ch.emoji;
-        marbleState.players[0].charId = ch.id;
-        ThreeWorld.rebuildBoardAndPawns();
-        renderMarbleUI();
-      }
+      syncLocalPlayerInMarble();
       document.querySelectorAll('.my-char-badge').forEach(el => {
         el.textContent = `${ch.emoji} ${ch.name}`;
         el.style.borderColor = ch.bodyColor;
@@ -687,6 +684,10 @@
     window.changeMyCharacter = function (key) {
       if (!CHARACTER_PRESETS[key]) return;
       selectedCharKey = key;
+      if (mpState.roomCode) {
+        mpState.members.set(getDisplayName(), { name: getDisplayName(), charKey: selectedCharKey });
+        broadcastRoomPacket({ type: 'HERE', sender: getDisplayName(), charKey: selectedCharKey });
+      }
       applyCharacterToAllGames();
       persistCurrentAccount();
       showToast(`${getMyCharacter().emoji} ${getMyCharacter().name} 캐릭터 저장 및 적용 완료!`);
@@ -758,6 +759,7 @@
         resizeDrawingCanvas();
       } else if (mode === 'liar') {
         document.getElementById('section-liar').classList.remove('hidden');
+        initLiarGame();
       } else {
         document.getElementById('section-arcade').classList.remove('hidden');
         startArcadeMode(mode);
@@ -767,7 +769,7 @@
     };
 
     // =========================================================================
-    // 3. 모두의마블 3D (28칸 다이아몬드 쿼터뷰 + 한 칸씩 이동 + 3단계 랜드마크)
+    // 3. 모두의마블 3D (AI 제거 · 실유저 전용)
     // =========================================================================
     const MARBLE_TILES = [
       { name: '출발지', type: 'start', price: 0, band: '#f59e0b' },
@@ -808,6 +810,53 @@
       isAnimating: false,
       logs: []
     };
+
+    function buildHumanPlayersList() {
+      const ch = getMyCharacter();
+      const myName = getDisplayName();
+      if (!mpState.roomCode || mpState.members.size <= 1) {
+        return [
+          { id: 'p1', name: myName, money: 2500, pos: 0, colorHex: ch.hex, cssColor: ch.bodyColor, charEmoji: ch.emoji, charId: ch.id }
+        ];
+      }
+      const list = [];
+      let idx = 1;
+      mpState.members.forEach((info, name) => {
+        const preset = CHARACTER_PRESETS[info.charKey] || ch;
+        list.push({
+          id: `u_${idx++}`,
+          name,
+          money: 2500,
+          pos: 0,
+          colorHex: preset.hex,
+          cssColor: preset.bodyColor,
+          charEmoji: preset.emoji,
+          charId: preset.id
+        });
+      });
+      return list;
+    }
+
+    function syncLocalPlayerInMarble() {
+      const ch = getMyCharacter();
+      if (marbleState.players && marbleState.players[0]) {
+        marbleState.players[0].name = getDisplayName();
+        marbleState.players[0].colorHex = ch.hex;
+        marbleState.players[0].cssColor = ch.bodyColor;
+        marbleState.players[0].charEmoji = ch.emoji;
+        marbleState.players[0].charId = ch.id;
+        ThreeWorld.rebuildBoardAndPawns();
+        renderMarbleUI();
+      }
+    }
+
+    function rebuildMarblePlayersFromRoom() {
+      marbleState.players = buildHumanPlayersList();
+      marbleState.turnIndex = 0;
+      marbleState.hasRolled = false;
+      ThreeWorld.rebuildBoardAndPawns();
+      renderMarbleUI();
+    }
 
     function addMarbleLog(msg) {
       marbleState.logs.unshift(msg);
@@ -875,7 +924,7 @@
           this.scene.add(ambient, dirLight);
 
           this.boardGroup = new THREE.Group();
-          this.boardGroup.rotation.y = Math.PI / 4; // 다이아몬드 쿼터뷰
+          this.boardGroup.rotation.y = Math.PI / 4;
           this.propsGroup = new THREE.Group();
           this.boardGroup.add(this.propsGroup);
           this.scene.add(this.boardGroup);
@@ -891,7 +940,6 @@
       },
 
       computeDiamondGridPositions() {
-        // 28칸 = 한 변 8칸 (0~7, 7~14, 14~21, 21~27)
         const sideCount = 7;
         const half = (sideCount * this.tileSpacing) / 2;
         this.tilePositions = [];
@@ -915,7 +963,6 @@
       },
 
       buildStaticStage() {
-        // 따뜻한 아늑한 바닥 스테이지 & 중앙 매트
         const outerGround = new THREE.Mesh(
           new THREE.PlaneGeometry(46, 46),
           new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.9 })
@@ -931,7 +978,6 @@
         innerMat.position.y = 0.05;
         this.boardGroup.add(innerMat);
 
-        // 중앙 황금 찬스 카드 덱
         const cardDeck = new THREE.Mesh(
           new THREE.BoxGeometry(1.7, 0.36, 2.3),
           new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3, metalness: 0.2 })
@@ -940,7 +986,6 @@
         cardDeck.rotation.y = 0.15;
         this.boardGroup.add(cardDeck);
 
-        // 중앙 ROLL 메달 엠블럼
         const rollPad = new THREE.Mesh(
           new THREE.CylinderGeometry(1.15, 1.25, 0.22, 24),
           new THREE.MeshStandardMaterial({ color: 0x7c3aed, roughness: 0.35 })
@@ -948,7 +993,6 @@
         rollPad.position.set(1.2, 0.28, 1.2);
         this.boardGroup.add(rollPad);
 
-        // 보드 바깥쪽 지폐 더미 장식
         for (let s = 0; s < 4; s++) {
           const cashStack = new THREE.Mesh(
             new THREE.BoxGeometry(1.2, 0.45 + s * 0.12, 0.7),
@@ -958,7 +1002,6 @@
           this.boardGroup.add(cashStack);
         }
 
-        // 주사위 2개
         this.diceMeshes = [];
         for (let d = 0; d < 2; d++) {
           const die = new THREE.Mesh(
@@ -980,24 +1023,18 @@
 
         ctx.fillStyle = '#f8fafc';
         ctx.fillRect(0, 0, 512, 320);
-
-        // 상단 컬러 헤더 밴드
         ctx.fillStyle = tile.band || '#38bdf8';
         ctx.fillRect(0, 0, 512, 92);
-
-        // 테두리
         ctx.strokeStyle = '#1e293b';
         ctx.lineWidth = 14;
         ctx.strokeRect(0, 0, 512, 320);
 
-        // 도시 이름 (굵고 선명한 텍스트)
         ctx.fillStyle = '#0f172a';
         ctx.font = '900 58px Inter, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(tile.name, 256, 178);
 
-        // 가격 또는 특수칸 라벨
         ctx.font = '800 40px Inter, sans-serif';
         ctx.fillStyle = tile.type === 'city' ? '#0369a1' : '#b45309';
         const subText = tile.type === 'city' ? `${tile.price}만` : (index === 0 ? 'GO +300만' : 'SPECIAL');
@@ -1037,11 +1074,11 @@
           this.propsGroup.add(tileMesh);
         });
 
-        // 플레이어 말 (캐릭터 특징 반영)
         const slotOffsets = [
           { x: -0.32, z: -0.32 },
           { x: 0.32, z: -0.32 },
-          { x: -0.32, z: 0.32 }
+          { x: -0.32, z: 0.32 },
+          { x: 0.32, z: 0.32 }
         ];
         marbleState.players.forEach((p, idx) => {
           const pGroup = new THREE.Group();
@@ -1059,7 +1096,6 @@
           head.position.y = 0.76;
           pGroup.add(body, head);
 
-          // 캐릭터별 머리 장식 (토끼 긴 귀 / 로열 왕관 / 로봇 안테나 / 여우·곰 귀)
           const decoMat = new THREE.MeshStandardMaterial({ color: p.charId === 'royal' ? 0xfacc15 : p.colorHex });
           if (p.charId === 'bunny') {
             const earL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.32, 0.08), decoMat);
@@ -1114,7 +1150,6 @@
             this.buildingMeshes[`ring_${idx}`] = ring;
           }
 
-          // Lv.1 별장 -> Lv.2 호텔 -> Lv.3 황금 랜드마크 3단계 외형 성장
           if (tile.level > 0) {
             const bGroup = new THREE.Group();
             const ownerHex = owner ? owner.colorHex : 0x38bdf8;
@@ -1144,7 +1179,6 @@
               cap.position.y = 0.9;
               bGroup.add(tower, cap);
             } else {
-              // Lv.3 랜드마크: 황금 첨탑 + 오라 링
               const spire = new THREE.Mesh(
                 new THREE.CylinderGeometry(0.14, 0.44, 1.35, 8),
                 new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.45, roughness: 0.2 })
@@ -1241,11 +1275,10 @@
         requestAnimationFrame(() => this.animate());
         const dt = 0.016;
 
-        // 주사위 굴림 연출
         if (this.diceAnim) {
           this.diceAnim.t += dt;
           const p = Math.min(1, this.diceAnim.t / this.diceAnim.duration);
-          this.diceMeshes.forEach((die, idx) => {
+          this.diceMeshes.forEach((die) => {
             die.rotation.x += 0.35;
             die.rotation.y += 0.42;
             die.position.y = 0.75 + Math.sin(p * Math.PI) * 1.6;
@@ -1253,7 +1286,6 @@
           if (p >= 1) this.diceAnim = null;
         }
 
-        // 한 칸씩 포물선 점프 연출
         for (let i = this.activeHops.length - 1; i >= 0; i--) {
           const h = this.activeHops[i];
           h.t += dt;
@@ -1267,7 +1299,6 @@
           }
         }
 
-        // 건물 등장 바운스 연출
         Object.values(this.buildingMeshes).forEach(obj => {
           if (obj.userData && obj.userData.popProgress !== undefined && obj.userData.popProgress < 1) {
             obj.userData.popProgress = Math.min(1, obj.userData.popProgress + 0.08);
@@ -1284,20 +1315,16 @@
     };
 
     window.resetMarbleGame = function () {
-      const ch = getMyCharacter();
-      marbleState.players = [
-        { id: 'p1', name: getDisplayName(), money: 2500, pos: 0, colorHex: ch.hex, cssColor: ch.bodyColor, charEmoji: ch.emoji, charId: ch.id, isBot: false },
-        { id: 'p2', name: '루나 AI', money: 2500, pos: 0, colorHex: 0x38bdf8, cssColor: '#38bdf8', charEmoji: '🤖', charId: 'robot', isBot: true },
-        { id: 'p3', name: '카이 AI', money: 2500, pos: 0, colorHex: 0xa855f7, cssColor: '#a855f7', charEmoji: '🐻', charId: 'bear', isBot: true }
-      ];
+      marbleState.players = buildHumanPlayersList();
       marbleState.board = MARBLE_TILES.map(t => ({ ...t, ownerId: null, level: 0 }));
       marbleState.turnIndex = 0;
       marbleState.hasRolled = false;
       marbleState.isAnimating = false;
       marbleState.logs = [];
-      addMarbleLog('🎲 새 판이 시작되었습니다! 주사위를 굴려 주세요.');
+      addMarbleLog('🎲 AI 없이 새 판이 시작되었습니다! 주사위를 굴려 주세요.');
       ThreeWorld.rebuildBoardAndPawns();
       renderMarbleUI();
+      broadcastRoomPacket({ type: 'MARBLE_SYNC', state: marbleState });
     };
 
     function renderMarbleUI() {
@@ -1307,7 +1334,7 @@
       const btnBuy = document.getElementById('btnMarbleBuy');
       const cardsEl = document.getElementById('marblePlayersCard');
 
-      const curPlayer = marbleState.players[marbleState.turnIndex];
+      const curPlayer = marbleState.players[marbleState.turnIndex] || marbleState.players[0];
       if (!curPlayer) return;
       const curTile = marbleState.board[curPlayer.pos];
 
@@ -1318,10 +1345,10 @@
         infoText.textContent = `현재 위치: [${curTile.name}] · ${curTile.type === 'city' ? (owner ? `${owner.name} 소유 (${lvLabel})` : `매입가 ${curTile.price}만`) : '특수 타일'}`;
       }
 
-      if (btnRoll) btnRoll.disabled = curPlayer.isBot || marbleState.isAnimating || marbleState.hasRolled;
+      if (btnRoll) btnRoll.disabled = marbleState.isAnimating || marbleState.hasRolled;
 
       if (btnBuy) {
-        const canAct = !curPlayer.isBot && marbleState.hasRolled && !marbleState.isAnimating && curTile && curTile.type === 'city'
+        const canAct = marbleState.hasRolled && !marbleState.isAnimating && curTile && curTile.type === 'city'
           && (!curTile.ownerId || (curTile.ownerId === curPlayer.id && curTile.level < 3));
         btnBuy.disabled = !canAct;
         if (canAct) {
@@ -1356,7 +1383,7 @@
           player.money -= toll;
           if (owner) owner.money += toll;
           addMarbleLog(`💸 ${player.name}님이 [${tile.name}] 통행료 ${toll}만을 ${owner ? owner.name : '상대'}에게 지불!`);
-          if (!player.isBot) triggerMoneyImpact();
+          triggerMoneyImpact();
         } else if (!tile.ownerId) {
           addMarbleLog(`🏙️ ${player.name}님이 빈 도시 [${tile.name}]에 도착했습니다.`);
         } else if (tile.level < 3) {
@@ -1369,7 +1396,7 @@
       } else if (tile.type === 'tax') {
         player.money -= 200;
         addMarbleLog(`🏛️ 국세청 세금 징수! ${player.name}님 -200만`);
-        if (!player.isBot) triggerMoneyImpact();
+        triggerMoneyImpact();
       } else if (tile.type === 'travel') {
         const jump = Math.floor(Math.random() * 27) + 1;
         player.pos = (player.pos + jump) % 28;
@@ -1380,19 +1407,16 @@
 
     function advanceMarbleTurn() {
       marbleState.hasRolled = false;
-      marbleState.turnIndex = (marbleState.turnIndex + 1) % marbleState.players.length;
+      if (marbleState.players.length > 1) {
+        marbleState.turnIndex = (marbleState.turnIndex + 1) % marbleState.players.length;
+      }
       renderMarbleUI();
       broadcastRoomPacket({ type: 'MARBLE_SYNC', state: marbleState });
-
-      const nextPlayer = marbleState.players[marbleState.turnIndex];
-      if (nextPlayer && nextPlayer.isBot) {
-        setTimeout(() => runBotMarbleTurn(), 650);
-      }
     }
 
     window.handleMarbleRollDice = function () {
-      const player = marbleState.players[marbleState.turnIndex];
-      if (!player || player.isBot || marbleState.isAnimating || marbleState.hasRolled) return;
+      const player = marbleState.players[marbleState.turnIndex] || marbleState.players[0];
+      if (!player || marbleState.isAnimating || marbleState.hasRolled) return;
 
       const d1 = Math.floor(Math.random() * 6) + 1;
       const d2 = Math.floor(Math.random() * 6) + 1;
@@ -1427,6 +1451,7 @@
         resolveMarbleLanding(player);
         grantAccountXp(15, '모두의마블 이동');
         renderMarbleUI();
+        broadcastRoomPacket({ type: 'MARBLE_SYNC', state: marbleState });
 
         const tile = marbleState.board[player.pos];
         const canBuy = tile && tile.type === 'city' && (!tile.ownerId || (tile.ownerId === player.id && tile.level < 3));
@@ -1437,7 +1462,7 @@
     };
 
     window.handleMarbleBuildOrBuy = function () {
-      const player = marbleState.players[marbleState.turnIndex];
+      const player = marbleState.players[marbleState.turnIndex] || marbleState.players[0];
       const tile = marbleState.board[player.pos];
       if (!player || !tile || tile.type !== 'city') return;
 
@@ -1457,45 +1482,8 @@
       advanceMarbleTurn();
     };
 
-    function runBotMarbleTurn() {
-      const bot = marbleState.players[marbleState.turnIndex];
-      if (!bot || !bot.isBot) return;
-
-      const d1 = Math.floor(Math.random() * 6) + 1;
-      const d2 = Math.floor(Math.random() * 6) + 1;
-      const steps = d1 + d2;
-      const diceReadoutEl = document.getElementById('diceReadout');
-      if (diceReadoutEl) diceReadoutEl.textContent = `🎲 ${bot.name}: ${steps}칸`;
-
-      ThreeWorld.triggerDiceSpin(d1, d2);
-      marbleState.isAnimating = true;
-      renderMarbleUI();
-
-      const path = [];
-      for (let s = 1; s <= steps; s++) path.push((bot.pos + s) % 28);
-
-      ThreeWorld.queueStepByStepPath(bot.id, path, () => {
-        bot.pos = path[path.length - 1];
-        marbleState.isAnimating = false;
-        resolveMarbleLanding(bot);
-
-        const tile = marbleState.board[bot.pos];
-        if (tile && tile.type === 'city' && (!tile.ownerId || (tile.ownerId === bot.id && tile.level < 3))) {
-          const cost = tile.ownerId ? Math.round(tile.price * 0.8) : tile.price;
-          if (bot.money >= cost) {
-            bot.money -= cost;
-            tile.ownerId = bot.id;
-            tile.level = Math.min(3, tile.level + 1);
-            addMarbleLog(`🤖 ${bot.name}님이 [${tile.name}] Lv.${tile.level} 건설!`);
-            ThreeWorld.syncBoardProps();
-          }
-        }
-        advanceMarbleTurn();
-      });
-    }
-
     // =========================================================================
-    // 4. 루미큐브 (3줄 패 랙 + 조합별 정리 · 색깔별 정리)
+    // 4. 루미큐브
     // =========================================================================
     const RUMMI_COLORS = [
       { id: 'red', label: '빨강', textClass: 'text-rose-600' },
@@ -1526,7 +1514,7 @@
         [rummikubDeck[i], rummikubDeck[j]] = [rummikubDeck[j], rummikubDeck[i]];
       }
 
-      rummikubHand = rummikubDeck.splice(0, 18); // 2~3줄로 넉넉하게 시작
+      rummikubHand = rummikubDeck.splice(0, 18);
       rummikubSelectedIds.clear();
       rummikubTableMelds = [
         [
@@ -1616,7 +1604,7 @@
     };
 
     // =========================================================================
-    // 5. 캐치마인드 & 갈틱폰 릴레이 그림판 (색상·굵기·지우개·초기화)
+    // 5. 캐치마인드 & 갈틱폰 릴레이 그림판
     // =========================================================================
     const DRAW_COLORS = ['#0f172a', '#ef4444', '#f97316', '#eab308', '#22c55e', '#0ea5e9', '#6366f1', '#ec4899'];
     const DRAWING_WORDS = ['우주선', '피자', '펭귄', '롤러코스터', '해바라기', '해적선', '판다', '무지개'];
@@ -1763,7 +1751,7 @@
     };
 
     // =========================================================================
-    // 6. 라이어 게임
+    // 6. 라이어 게임 (AI 제거 · 실제 방 참여자 전용)
     // =========================================================================
     const LIAR_TOPICS = [
       { category: '음식', word: '떡볶이' },
@@ -1777,15 +1765,21 @@
       if (!grid) return;
       const ch = getMyCharacter();
       const topic = LIAR_TOPICS[Math.floor(Math.random() * LIAR_TOPICS.length)];
-      const liarIdx = Math.floor(Math.random() * 4);
-      const players = [
-        { name: `${ch.emoji} ${getDisplayName()}`, role: liarIdx === 0 ? '라이어 🕵️' : `시민 (${topic.word})` },
-        { name: '🤖 루나 AI', role: liarIdx === 1 ? '라이어 🕵️' : `시민 (${topic.word})` },
-        { name: '🐻 카이 AI', role: liarIdx === 2 ? '라이어 🕵️' : `시민 (${topic.word})` },
-        { name: '🐰 미미 AI', role: liarIdx === 3 ? '라이어 🕵️' : `시민 (${topic.word})` }
-      ];
 
-      grid.innerHTML = players.map((p, idx) => `
+      const humanMembers = (mpState.roomCode && mpState.members.size > 0)
+        ? Array.from(mpState.members.values()).map(m => {
+            const p = CHARACTER_PRESETS[m.charKey] || ch;
+            return `${p.emoji} ${m.name}`;
+          })
+        : [`${ch.emoji} ${getDisplayName()}`];
+
+      const liarIdx = Math.floor(Math.random() * humanMembers.length);
+      const cards = humanMembers.map((label, idx) => ({
+        name: label,
+        role: liarIdx === idx ? '라이어 🕵️' : `시민 (${topic.word})`
+      }));
+
+      grid.innerHTML = cards.map((p) => `
         <div onclick="this.querySelector('.role-secret').classList.toggle('hidden')"
           class="cursor-pointer p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-amber-400 text-center space-y-2 transition">
           <div class="text-xs font-black text-amber-300">주제: ${topic.category}</div>
@@ -2065,7 +2059,6 @@
         const py = H * 0.74 - 14;
         drawSelectedCharacterSprite(ctx, px, py, 28);
 
-        // 상단 제한시간 게이지 바
         const barW = Math.min(280, W * 0.65);
         const barX = (W - barW) / 2;
         ctx.fillStyle = '#1e293b';
@@ -2085,7 +2078,6 @@
         const playerScreenY = H - 52;
         const px = arcadeData.col * cellW + cellW / 2;
 
-        // 시작 안전지대
         const startY = playerScreenY + arcadeData.row * 36;
         if (startY >= -20 && startY <= H + 20) {
           ctx.fillStyle = '#065f46';
@@ -2244,7 +2236,7 @@
       bindDrawingCanvasEvents();
       initLiarGame();
       renderAccountUI();
-      appendChatMessage('시스템', 'SKY PARTY ROYAL에 오신 것을 환영합니다! 상단에서 아이디를 입력해 레벨을 영구 저장하세요.', true);
+      appendChatMessage('시스템', 'AI 없이 실제 플레이어 중심으로 구성된 SKY PARTY ROYAL입니다! 방을 만들거나 초대코드로 친구와 함께 즐겨보세요.', true);
     });
   </script>
 </body>
