@@ -41,6 +41,49 @@
   </style>
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-100">
+  <!-- 진입 시 계정 아이디 생성/로그인 게이트 -->
+  <div id="entryGateOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 backdrop-blur-md p-4">
+    <div class="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-800 p-6 shadow-2xl space-y-5">
+      <div class="text-center space-y-1.5">
+        <span class="inline-block px-3 py-1 rounded-full bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 font-black text-xs tracking-wider">ROYAL PARTY</span>
+        <h2 class="text-2xl font-black text-white">SKY PARTY ROYAL</h2>
+        <p class="text-xs font-medium text-slate-400">시작하려면 사용할 계정 아이디를 만들거나 입력하세요. 기존 아이디 입력 시 레벨과 기록이 복원됩니다.</p>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="gateAccountInput" class="block text-xs font-black text-amber-300 mb-1.5">계정 아이디 (2글자 이상)</label>
+          <input id="gateAccountInput" type="text" maxlength="16" placeholder="예: dragon77, minsu_01"
+            onkeydown="if(event.key==='Enter') submitEntryGate()"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950 border border-slate-700 text-sm font-bold text-white outline-none focus:border-amber-400" />
+        </div>
+
+        <div>
+          <label for="gateCharacterSelect" class="block text-xs font-black text-slate-300 mb-1.5">대표 캐릭터</label>
+          <select id="gateCharacterSelect" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950 border border-slate-700 text-sm font-black text-amber-300 outline-none focus:border-amber-400">
+            <option value="fox">🦊 여우</option>
+            <option value="bunny">🐰 토끼</option>
+            <option value="bear">🐻 곰돌이</option>
+            <option value="robot">🤖 로봇</option>
+            <option value="royal">👑 로열</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="gateRoomCodeInput" class="block text-xs font-black text-emerald-300 mb-1.5">친구 방 초대코드 (선택 · 바로 같이하기)</label>
+          <input id="gateRoomCodeInput" type="text" maxlength="6" placeholder="초대코드 6자리 (없으면 비워두기)"
+            onkeydown="if(event.key==='Enter') submitEntryGate()"
+            class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950 border border-slate-700 text-sm font-black uppercase text-emerald-300 outline-none focus:border-emerald-400" />
+        </div>
+      </div>
+
+      <button type="button" onclick="submitEntryGate()"
+        class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm shadow-lg transition">
+        아이디로 입장하기 →
+      </button>
+    </div>
+  </div>
+
   <!-- 상단 통합 네비게이션: 클라우드 계정(ID/레벨/XP) + 캐릭터 + 멀티플레이 초대코드 -->
   <header class="sticky top-0 z-30 bg-slate-950/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-6 py-3">
     <div class="max-w-7xl mx-auto flex flex-col gap-2.5">
@@ -72,6 +115,7 @@
 
           <div class="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-xl p-1">
             <input id="mpJoinCodeInput" type="text" maxlength="6" placeholder="초대코드"
+              onkeydown="if(event.key==='Enter') joinMultiplayerRoom()"
               class="w-20 px-2 py-1 bg-transparent text-xs font-black uppercase text-amber-300 outline-none" />
             <button type="button" onclick="joinMultiplayerRoom()"
               class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition">
@@ -85,13 +129,18 @@
       <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl px-3 py-2">
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-black text-amber-300">🆔 계정 ID</span>
-          <input id="accountIdInput" type="text" maxlength="16" placeholder="아이디 입력 (예: dragon77)"
-            class="w-36 sm:w-44 px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white outline-none focus:border-amber-400" />
+          <input id="accountIdInput" type="text" maxlength="16" placeholder="아이디 입력"
+            onkeydown="if(event.key==='Enter') loginOrCreateAccount()"
+            class="w-32 sm:w-40 px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white outline-none focus:border-amber-400" />
           <button type="button" onclick="loginOrCreateAccount()"
             class="px-3 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs transition">
             로그인 / 생성
           </button>
-          <span id="accountDisplayName" class="text-xs font-black text-emerald-300">게스트 (미저장)</span>
+          <button type="button" onclick="openEntryGate()"
+            class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition">
+            계정 전환
+          </button>
+          <span id="accountDisplayName" class="text-xs font-black text-emerald-300">게스트</span>
         </div>
 
         <div class="flex items-center gap-3 flex-1 max-w-md justify-end">
@@ -105,11 +154,12 @@
 
       <!-- 현재 멀티플레이 방 상태 표시줄 -->
       <div id="mpRoomStatusBar" class="hidden flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-indigo-950/70 border border-indigo-500/40 text-xs">
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <span class="font-bold text-indigo-300">방 코드:</span>
           <span id="mpCurrentCodeBadge" class="px-2 py-0.5 rounded-lg bg-slate-900 text-amber-300 font-black tracking-widest">------</span>
-          <button type="button" onclick="copyInviteCode()" class="px-2 py-0.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold">복사</button>
-          <span id="mpPlayersListBadge" class="text-slate-200 font-bold ml-1">참여자: 1명</span>
+          <button type="button" onclick="copyInviteCode()" class="px-2 py-0.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold">코드 복사</button>
+          <button type="button" onclick="copyInviteLink()" class="px-2 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">초대 링크 복사</button>
+          <span id="mpPlayersListBadge" class="text-slate-200 font-bold ml-1">실유저(1명): -</span>
         </div>
         <button type="button" onclick="leaveMultiplayerRoom()" class="px-2.5 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-500 text-white font-bold">방 나가기</button>
       </div>
@@ -134,7 +184,7 @@
   <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
     <!-- 좌측 8컬럼: 선택된 게임 화면 -->
     <section class="lg:col-span-8 space-y-4">
-      <!-- 1. 모두의마블 3D 섹션 (AI 없음: 단독 또는 멀티 방 참여자 턴 진행) -->
+      <!-- 1. 모두의마블 3D 섹션 -->
       <div id="section-marble" class="game-section space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
           <div>
@@ -204,7 +254,7 @@
 
         <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-black text-amber-300">내 타일 랙 (클릭하여 선택 · 3줄 배치)</span>
+            <span class="text-xs font-black text-amber-300">내 타일 랙 (클릭하여 선택)</span>
             <div class="flex items-center gap-2">
               <button type="button" onclick="sortRummikubByGroup()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs">🔢 조합별 정리</button>
               <button type="button" onclick="sortRummikubByColor()" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs">🎨 색깔별 정리</button>
@@ -325,7 +375,7 @@
       const badge = document.getElementById('cloudSyncIndicator');
       try {
         if (typeof __firebase_config === 'undefined') {
-          if (badge) badge.textContent = '로컬 세션 모드';
+          if (badge) badge.textContent = '로컬·브라우저 동기화';
           return;
         }
         const firebaseConfig = JSON.parse(__firebase_config);
@@ -341,12 +391,15 @@
 
         cloudBridge.ready = true;
         if (badge) {
-          badge.textContent = '☁️ 영구 저장소 연결됨';
+          badge.textContent = '☁️ 클라우드 멀티 동기화';
           badge.className = 'px-2 py-0.5 rounded-lg bg-emerald-950 border border-emerald-600/60 text-[11px] font-bold text-emerald-300';
+        }
+        if (window.__pendingRoomCode) {
+          window.cloudSubscribeRoom(window.__pendingRoomCode, window.__onCloudRoomSnapshot);
         }
       } catch (err) {
         console.warn('Cloud init fallback:', err);
-        if (badge) badge.textContent = '오프라인 세션';
+        if (badge) badge.textContent = '로컬·브라우저 동기화';
       }
     }
 
@@ -372,6 +425,8 @@
     };
 
     window.cloudSubscribeRoom = function (roomCode, onPacket) {
+      window.__pendingRoomCode = roomCode;
+      window.__onCloudRoomSnapshot = onPacket;
       if (cloudBridge.roomUnsub) {
         cloudBridge.roomUnsub();
         cloudBridge.roomUnsub = null;
@@ -406,6 +461,8 @@
       royal: { id: 'royal', name: '로열', emoji: '👑', hex: 0xfacc15, bodyColor: '#facc15' }
     };
 
+    const CLIENT_SESSION_ID = 'cli_' + Math.random().toString(36).slice(2, 10);
+
     const userAccount = {
       id: null,
       level: 1,
@@ -430,30 +487,53 @@
       const lvEl = document.getElementById('accountLevelBadge');
       const barEl = document.getElementById('accountXpBar');
       const xpEl = document.getElementById('accountXpText');
+      const idInput = document.getElementById('accountIdInput');
       const needXp = userAccount.level * 100;
       const pct = Math.min(100, Math.round((userAccount.xp / needXp) * 100));
 
+      if (idInput && userAccount.id) idInput.value = userAccount.id;
       if (nameEl) {
-        nameEl.textContent = userAccount.id ? `✅ ${userAccount.id}님 저장됨` : '게스트 (아이디 입력 시 영구 저장)';
+        nameEl.textContent = userAccount.id ? `✅ ${userAccount.id}님 접속 중` : '게스트';
       }
       if (lvEl) lvEl.textContent = `Lv.${userAccount.level}`;
       if (barEl) barEl.style.width = `${pct}%`;
       if (xpEl) xpEl.textContent = `${userAccount.xp} / ${needXp} XP`;
     }
 
+    function saveLocalAccountCache(accountId, profileData) {
+      try {
+        localStorage.setItem('sky_party_acc_' + accountId.toLowerCase(), JSON.stringify(profileData));
+        localStorage.setItem('sky_party_last_acc', accountId);
+      } catch (e) {}
+    }
+
+    function loadLocalAccountCache(accountId) {
+      try {
+        const raw = localStorage.getItem('sky_party_acc_' + accountId.toLowerCase());
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
     async function persistCurrentAccount() {
-      if (!userAccount.id || typeof window.cloudSaveAccountProfile !== 'function') return;
-      await window.cloudSaveAccountProfile(userAccount.id, {
+      if (!userAccount.id) return;
+      const payload = {
         id: userAccount.id,
         level: userAccount.level,
         xp: userAccount.xp,
         charKey: selectedCharKey,
         bestScores: userAccount.bestScores,
         updatedAt: Date.now()
-      });
+      };
+      saveLocalAccountCache(userAccount.id, payload);
+      if (typeof window.cloudSaveAccountProfile === 'function') {
+        await window.cloudSaveAccountProfile(userAccount.id, payload);
+      }
     }
 
     function grantAccountXp(amount, reason = '') {
+      if (amount <= 0) return;
       userAccount.xp += amount;
       let leveledUp = false;
       while (userAccount.xp >= userAccount.level * 100) {
@@ -472,47 +552,108 @@
       }
     }
 
-    window.loginOrCreateAccount = async function () {
-      const inp = document.getElementById('accountIdInput');
-      const rawId = inp ? inp.value.trim() : '';
-      if (rawId.length < 2) {
+    async function activateAccountWithId(rawId, preferredCharKey = null) {
+      const cleanId = (rawId || '').trim();
+      if (cleanId.length < 2) {
         showToast('계정 아이디를 2글자 이상 입력해 주세요!');
-        return;
+        return false;
       }
 
       const defaultProfile = {
-        id: rawId,
-        level: userAccount.level,
-        xp: userAccount.xp,
-        charKey: selectedCharKey,
-        bestScores: userAccount.bestScores,
+        id: cleanId,
+        level: 1,
+        xp: 0,
+        charKey: preferredCharKey || selectedCharKey,
+        bestScores: { stairs: 0, crossy: 0, skyjump: 0, flappy: 0, stack: 0 },
         createdAt: Date.now()
       };
 
-      userAccount.id = rawId;
+      userAccount.id = cleanId;
+      let loadedData = loadLocalAccountCache(cleanId);
+
       if (typeof window.cloudLoadOrCreateAccount === 'function') {
-        const res = await window.cloudLoadOrCreateAccount(rawId, defaultProfile);
+        const res = await window.cloudLoadOrCreateAccount(cleanId, loadedData || defaultProfile);
         if (res && res.data) {
-          userAccount.level = res.data.level || 1;
-          userAccount.xp = res.data.xp || 0;
-          userAccount.bestScores = { ...userAccount.bestScores, ...(res.data.bestScores || {}) };
-          if (res.data.charKey && CHARACTER_PRESETS[res.data.charKey]) {
-            selectedCharKey = res.data.charKey;
-            const sel = document.getElementById('characterSelect');
-            if (sel) sel.value = selectedCharKey;
-            applyCharacterToAllGames();
-          }
-          showToast(res.existed
-            ? `☁️ [${rawId}] 계정 불러오기 완료! (Lv.${userAccount.level})`
-            : `✨ 새 계정 [${rawId}] 생성 및 영구 저장 완료!`);
+          loadedData = res.data;
         }
-      } else {
-        showToast(`✅ [${rawId}] 계정 로그인 완료!`);
       }
 
-      syncLocalPlayerInMarble();
+      if (loadedData) {
+        userAccount.level = loadedData.level || 1;
+        userAccount.xp = loadedData.xp || 0;
+        userAccount.bestScores = { ...userAccount.bestScores, ...(loadedData.bestScores || {}) };
+        if (!preferredCharKey && loadedData.charKey && CHARACTER_PRESETS[loadedData.charKey]) {
+          selectedCharKey = loadedData.charKey;
+        }
+      } else {
+        userAccount.level = 1;
+        userAccount.xp = 0;
+      }
+
+      if (preferredCharKey && CHARACTER_PRESETS[preferredCharKey]) {
+        selectedCharKey = preferredCharKey;
+      }
+
+      const sel = document.getElementById('characterSelect');
+      if (sel) sel.value = selectedCharKey;
+
+      await persistCurrentAccount();
+      applyCharacterToAllGames();
       renderAccountUI();
-      initLiarGame();
+
+      if (mpState.roomCode) {
+        mpState.members.set(CLIENT_SESSION_ID, {
+          sessionId: CLIENT_SESSION_ID,
+          name: getDisplayName(),
+          charKey: selectedCharKey
+        });
+        updateRoomStatusUI();
+        rebuildMarblePlayersFromRoom();
+        initLiarGame();
+        broadcastRoomPacket({ type: 'HERE', charKey: selectedCharKey });
+      }
+      return true;
+    }
+
+    window.openEntryGate = function () {
+      const gate = document.getElementById('entryGateOverlay');
+      const gateInput = document.getElementById('gateAccountInput');
+      const gateChar = document.getElementById('gateCharacterSelect');
+      if (gateInput && userAccount.id) gateInput.value = userAccount.id;
+      if (gateChar) gateChar.value = selectedCharKey;
+      if (gate) gate.classList.remove('hidden');
+    };
+
+    window.submitEntryGate = async function () {
+      const gateInput = document.getElementById('gateAccountInput');
+      const gateChar = document.getElementById('gateCharacterSelect');
+      const gateRoom = document.getElementById('gateRoomCodeInput');
+      const idVal = gateInput ? gateInput.value.trim() : '';
+      const charVal = gateChar ? gateChar.value : selectedCharKey;
+      const roomVal = gateRoom ? gateRoom.value.trim().toUpperCase() : '';
+
+      const ok = await activateAccountWithId(idVal, charVal);
+      if (!ok) return;
+
+      const gate = document.getElementById('entryGateOverlay');
+      if (gate) gate.classList.add('hidden');
+
+      if (roomVal.length >= 4) {
+        const joinInp = document.getElementById('mpJoinCodeInput');
+        if (joinInp) joinInp.value = roomVal;
+        joinMultiplayerRoom();
+      } else {
+        showToast(`✨ [${userAccount.id}] 계정으로 입장했습니다!`);
+      }
+    };
+
+    window.loginOrCreateAccount = async function () {
+      const inp = document.getElementById('accountIdInput');
+      const rawId = inp ? inp.value.trim() : '';
+      const ok = await activateAccountWithId(rawId);
+      if (ok) {
+        showToast(`✅ [${userAccount.id}] 계정 로드 완료!`);
+      }
     };
 
     function showToast(msg) {
@@ -524,12 +665,14 @@
       el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
-    // 멀티플레이 방 관리 (AI 없음 · 실제 입장 유저 동기화)
+    // =========================================================================
+    // 멀티플레이 방 관리 (BroadcastChannel + localStorage + Firestore 하이브리드)
+    // =========================================================================
     const mpState = {
       roomCode: null,
       channel: null,
-      members: new Map(), // name -> { name, charKey }
-      lastPacketId: ''
+      members: new Map(), // sessionId -> { sessionId, name, charKey }
+      seenPacketIds: new Set()
     };
 
     function generateRoomCode() {
@@ -539,10 +682,30 @@
       return out;
     }
 
+    function markPacketSeen(id) {
+      if (!id) return false;
+      if (mpState.seenPacketIds.has(id)) return true;
+      mpState.seenPacketIds.add(id);
+      if (mpState.seenPacketIds.size > 150) {
+        const first = mpState.seenPacketIds.values().next().value;
+        mpState.seenPacketIds.delete(first);
+      }
+      return false;
+    }
+
     function connectRoomChannel(code) {
       if (mpState.channel) mpState.channel.close();
       mpState.roomCode = code;
-      mpState.members = new Map([[getDisplayName(), { name: getDisplayName(), charKey: selectedCharKey }]]);
+      mpState.seenPacketIds.clear();
+      mpState.members = new Map([
+        [CLIENT_SESSION_ID, { sessionId: CLIENT_SESSION_ID, name: getDisplayName(), charKey: selectedCharKey }]
+      ]);
+
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', code);
+        window.history.replaceState({}, '', url.toString());
+      } catch (e) {}
 
       if ('BroadcastChannel' in window) {
         mpState.channel = new BroadcastChannel('sky_party_room_' + code);
@@ -551,16 +714,27 @@
 
       if (typeof window.cloudSubscribeRoom === 'function') {
         window.cloudSubscribeRoom(code, (data) => {
-          if (data && data.lastPacket && data.lastPacket.id !== mpState.lastPacketId) {
-            mpState.lastPacketId = data.lastPacket.id;
-            if (data.lastPacket.sender !== getDisplayName()) {
-              handleRoomPacket(data.lastPacket);
+          if (data && data.membersMap) {
+            let changed = false;
+            Object.entries(data.membersMap).forEach(([sid, info]) => {
+              if (!mpState.members.has(sid) || mpState.members.get(sid).name !== info.name || mpState.members.get(sid).charKey !== info.charKey) {
+                mpState.members.set(sid, info);
+                changed = true;
+              }
+            });
+            if (changed) {
+              updateRoomStatusUI();
+              rebuildMarblePlayersFromRoom();
+              initLiarGame();
             }
+          }
+          if (data && data.lastPacket) {
+            handleRoomPacket(data.lastPacket);
           }
         });
       }
 
-      broadcastRoomPacket({ type: 'JOIN', sender: getDisplayName(), charKey: selectedCharKey });
+      broadcastRoomPacket({ type: 'JOIN', charKey: selectedCharKey });
       updateRoomStatusUI();
       rebuildMarblePlayersFromRoom();
       initLiarGame();
@@ -572,29 +746,71 @@
         ...payload,
         id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         roomCode: mpState.roomCode,
+        senderId: CLIENT_SESSION_ID,
         sender: getDisplayName()
       };
-      mpState.lastPacketId = pkt.id;
-      if (mpState.channel) mpState.channel.postMessage(pkt);
+      markPacketSeen(pkt.id);
+
+      if (mpState.channel) {
+        mpState.channel.postMessage(pkt);
+      }
+
+      try {
+        localStorage.setItem('sky_party_pkt_' + mpState.roomCode, JSON.stringify(pkt));
+      } catch (e) {}
+
       if (typeof window.cloudPublishRoomState === 'function') {
-        window.cloudPublishRoomState(mpState.roomCode, { lastPacket: pkt });
+        const membersObj = {};
+        mpState.members.forEach((v, k) => { membersObj[k] = v; });
+        window.cloudPublishRoomState(mpState.roomCode, {
+          lastPacket: pkt,
+          membersMap: membersObj
+        });
       }
     }
 
+    window.addEventListener('storage', (e) => {
+      if (!mpState.roomCode || !e.newValue) return;
+      if (e.key === 'sky_party_pkt_' + mpState.roomCode) {
+        try {
+          const pkt = JSON.parse(e.newValue);
+          handleRoomPacket(pkt);
+        } catch (err) {}
+      }
+    });
+
     function handleRoomPacket(pkt) {
       if (!pkt || pkt.roomCode !== mpState.roomCode) return;
+      if (pkt.senderId === CLIENT_SESSION_ID) return;
+      if (markPacketSeen(pkt.id)) return;
+
+      const peerId = pkt.senderId || pkt.sender;
       if (pkt.type === 'JOIN') {
-        mpState.members.set(pkt.sender, { name: pkt.sender, charKey: pkt.charKey || 'fox' });
+        mpState.members.set(peerId, {
+          sessionId: peerId,
+          name: pkt.sender,
+          charKey: pkt.charKey || 'fox'
+        });
         updateRoomStatusUI();
         rebuildMarblePlayersFromRoom();
         initLiarGame();
         appendChatMessage('시스템', `${pkt.sender}님이 방에 입장했습니다.`, true);
-        broadcastRoomPacket({ type: 'HERE', sender: getDisplayName(), charKey: selectedCharKey });
+        broadcastRoomPacket({ type: 'HERE', charKey: selectedCharKey });
       } else if (pkt.type === 'HERE') {
-        mpState.members.set(pkt.sender, { name: pkt.sender, charKey: pkt.charKey || 'fox' });
+        mpState.members.set(peerId, {
+          sessionId: peerId,
+          name: pkt.sender,
+          charKey: pkt.charKey || 'fox'
+        });
         updateRoomStatusUI();
         rebuildMarblePlayersFromRoom();
         initLiarGame();
+      } else if (pkt.type === 'LEAVE') {
+        mpState.members.delete(peerId);
+        updateRoomStatusUI();
+        rebuildMarblePlayersFromRoom();
+        initLiarGame();
+        appendChatMessage('시스템', `${pkt.sender}님이 방에서 나갔습니다.`, true);
       } else if (pkt.type === 'CHAT') {
         appendChatMessage(pkt.sender, pkt.text, false, pkt.emoji);
       } else if (pkt.type === 'MODE') {
@@ -617,12 +833,15 @@
       const chatTag = document.getElementById('chatChannelTag');
       if (!bar) return;
       if (mpState.roomCode) {
-        const names = Array.from(mpState.members.keys());
+        const names = Array.from(mpState.members.values()).map(m => {
+          const ch = CHARACTER_PRESETS[m.charKey] || CHARACTER_PRESETS.fox;
+          return `${ch.emoji}${m.name}`;
+        });
         bar.classList.remove('hidden');
         bar.classList.add('flex');
         if (codeBadge) codeBadge.textContent = mpState.roomCode;
         if (membersBadge) membersBadge.textContent = `실유저(${names.length}명): ${names.join(', ')}`;
-        if (chatTag) chatTag.textContent = `방 #${mpState.roomCode}`;
+        if (chatTag) chatTag.textContent = `방 #${mpState.roomCode} (${names.length}명)`;
       } else {
         bar.classList.add('hidden');
         bar.classList.remove('flex');
@@ -634,7 +853,7 @@
       const code = generateRoomCode();
       connectRoomChannel(code);
       copyInviteCode();
-      appendChatMessage('시스템', `멀티 방 [${code}]이 생성되었습니다! AI 없이 실제 입장 친구와 함께 플레이합니다.`, true);
+      appendChatMessage('시스템', `멀티 방 [${code}]이 생성되었습니다! 초대코드나 링크를 친구에게 공유하세요.`, true);
     };
 
     window.joinMultiplayerRoom = function () {
@@ -650,25 +869,42 @@
     };
 
     window.leaveMultiplayerRoom = function () {
+      broadcastRoomPacket({ type: 'LEAVE' });
       if (mpState.channel) mpState.channel.close();
       mpState.channel = null;
       mpState.roomCode = null;
       mpState.members.clear();
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('room');
+        window.history.replaceState({}, '', url.toString());
+      } catch (e) {}
       updateRoomStatusUI();
       resetMarbleGame();
       initLiarGame();
       showToast('멀티플레이 방에서 나왔습니다.');
     };
 
-    window.copyInviteCode = function () {
-      if (!mpState.roomCode) return;
+    function copyTextToClipboard(text, okMessage) {
       const tmp = document.createElement('textarea');
-      tmp.value = mpState.roomCode;
+      tmp.value = text;
       document.body.appendChild(tmp);
       tmp.select();
       try { document.execCommand('copy'); } catch (e) {}
       document.body.removeChild(tmp);
-      showToast(`초대코드 [${mpState.roomCode}] 복사 완료!`);
+      showToast(okMessage);
+    }
+
+    window.copyInviteCode = function () {
+      if (!mpState.roomCode) return;
+      copyTextToClipboard(mpState.roomCode, `초대코드 [${mpState.roomCode}] 복사 완료!`);
+    };
+
+    window.copyInviteLink = function () {
+      if (!mpState.roomCode) return;
+      const url = new URL(window.location.href);
+      url.searchParams.set('room', mpState.roomCode);
+      copyTextToClipboard(url.toString(), `방 [${mpState.roomCode}] 초대 링크 복사 완료!`);
     };
 
     function applyCharacterToAllGames() {
@@ -685,8 +921,14 @@
       if (!CHARACTER_PRESETS[key]) return;
       selectedCharKey = key;
       if (mpState.roomCode) {
-        mpState.members.set(getDisplayName(), { name: getDisplayName(), charKey: selectedCharKey });
-        broadcastRoomPacket({ type: 'HERE', sender: getDisplayName(), charKey: selectedCharKey });
+        mpState.members.set(CLIENT_SESSION_ID, {
+          sessionId: CLIENT_SESSION_ID,
+          name: getDisplayName(),
+          charKey: selectedCharKey
+        });
+        updateRoomStatusUI();
+        rebuildMarblePlayersFromRoom();
+        broadcastRoomPacket({ type: 'HERE', charKey: selectedCharKey });
       }
       applyCharacterToAllGames();
       persistCurrentAccount();
@@ -816,16 +1058,24 @@
       const myName = getDisplayName();
       if (!mpState.roomCode || mpState.members.size <= 1) {
         return [
-          { id: 'p1', name: myName, money: 2500, pos: 0, colorHex: ch.hex, cssColor: ch.bodyColor, charEmoji: ch.emoji, charId: ch.id }
+          {
+            id: CLIENT_SESSION_ID,
+            name: myName,
+            money: 2500,
+            pos: 0,
+            colorHex: ch.hex,
+            cssColor: ch.bodyColor,
+            charEmoji: ch.emoji,
+            charId: ch.id
+          }
         ];
       }
       const list = [];
-      let idx = 1;
-      mpState.members.forEach((info, name) => {
+      mpState.members.forEach((info, sid) => {
         const preset = CHARACTER_PRESETS[info.charKey] || ch;
         list.push({
-          id: `u_${idx++}`,
-          name,
+          id: sid,
+          name: info.name,
           money: 2500,
           pos: 0,
           colorHex: preset.hex,
@@ -839,21 +1089,28 @@
 
     function syncLocalPlayerInMarble() {
       const ch = getMyCharacter();
-      if (marbleState.players && marbleState.players[0]) {
-        marbleState.players[0].name = getDisplayName();
-        marbleState.players[0].colorHex = ch.hex;
-        marbleState.players[0].cssColor = ch.bodyColor;
-        marbleState.players[0].charEmoji = ch.emoji;
-        marbleState.players[0].charId = ch.id;
+      const me = marbleState.players.find(p => p.id === CLIENT_SESSION_ID) || marbleState.players[0];
+      if (me) {
+        me.name = getDisplayName();
+        me.colorHex = ch.hex;
+        me.cssColor = ch.bodyColor;
+        me.charEmoji = ch.emoji;
+        me.charId = ch.id;
         ThreeWorld.rebuildBoardAndPawns();
         renderMarbleUI();
       }
     }
 
     function rebuildMarblePlayersFromRoom() {
-      marbleState.players = buildHumanPlayersList();
-      marbleState.turnIndex = 0;
-      marbleState.hasRolled = false;
+      const prevMap = new Map(marbleState.players.map(p => [p.id, p]));
+      const fresh = buildHumanPlayersList();
+      marbleState.players = fresh.map(p => {
+        const old = prevMap.get(p.id);
+        return old ? { ...p, money: old.money, pos: old.pos } : p;
+      });
+      if (marbleState.turnIndex >= marbleState.players.length) {
+        marbleState.turnIndex = 0;
+      }
       ThreeWorld.rebuildBoardAndPawns();
       renderMarbleUI();
     }
@@ -1327,6 +1584,12 @@
       broadcastRoomPacket({ type: 'MARBLE_SYNC', state: marbleState });
     };
 
+    function isMyMarbleTurn() {
+      if (!mpState.roomCode || marbleState.players.length <= 1) return true;
+      const cur = marbleState.players[marbleState.turnIndex];
+      return cur && cur.id === CLIENT_SESSION_ID;
+    }
+
     function renderMarbleUI() {
       const turnBadge = document.getElementById('marbleTurnBadge');
       const infoText = document.getElementById('marbleTileInfoText');
@@ -1337,18 +1600,23 @@
       const curPlayer = marbleState.players[marbleState.turnIndex] || marbleState.players[0];
       if (!curPlayer) return;
       const curTile = marbleState.board[curPlayer.pos];
+      const myTurn = isMyMarbleTurn();
 
-      if (turnBadge) turnBadge.textContent = `${curPlayer.charEmoji} ${curPlayer.name} 차례`;
+      if (turnBadge) {
+        turnBadge.textContent = myTurn
+          ? `🔥 내 차례 (${curPlayer.charEmoji} ${curPlayer.name})`
+          : `⏳ ${curPlayer.charEmoji} ${curPlayer.name} 차례`;
+      }
       if (infoText && curTile) {
         const owner = marbleState.players.find(p => p.id === curTile.ownerId);
         const lvLabel = curTile.level === 3 ? '황금 랜드마크' : curTile.level === 2 ? '호텔' : curTile.level === 1 ? '별장' : '미건설';
         infoText.textContent = `현재 위치: [${curTile.name}] · ${curTile.type === 'city' ? (owner ? `${owner.name} 소유 (${lvLabel})` : `매입가 ${curTile.price}만`) : '특수 타일'}`;
       }
 
-      if (btnRoll) btnRoll.disabled = marbleState.isAnimating || marbleState.hasRolled;
+      if (btnRoll) btnRoll.disabled = !myTurn || marbleState.isAnimating || marbleState.hasRolled;
 
       if (btnBuy) {
-        const canAct = marbleState.hasRolled && !marbleState.isAnimating && curTile && curTile.type === 'city'
+        const canAct = myTurn && marbleState.hasRolled && !marbleState.isAnimating && curTile && curTile.type === 'city'
           && (!curTile.ownerId || (curTile.ownerId === curPlayer.id && curTile.level < 3));
         btnBuy.disabled = !canAct;
         if (canAct) {
@@ -1415,6 +1683,10 @@
     }
 
     window.handleMarbleRollDice = function () {
+      if (!isMyMarbleTurn()) {
+        showToast('상대방 차례입니다!');
+        return;
+      }
       const player = marbleState.players[marbleState.turnIndex] || marbleState.players[0];
       if (!player || marbleState.isAnimating || marbleState.hasRolled) return;
 
@@ -1462,6 +1734,7 @@
     };
 
     window.handleMarbleBuildOrBuy = function () {
+      if (!isMyMarbleTurn()) return;
       const player = marbleState.players[marbleState.turnIndex] || marbleState.players[0];
       const tile = marbleState.board[player.pos];
       if (!player || !tile || tile.type !== 'city') return;
@@ -2211,6 +2484,10 @@
     }
 
     window.addEventListener('keydown', (e) => {
+      const gate = document.getElementById('entryGateOverlay');
+      if (gate && !gate.classList.contains('hidden')) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+
       if (currentGameMode === 'stairs' || currentGameMode === 'crossy' || currentGameMode === 'skyjump' || currentGameMode === 'flappy' || currentGameMode === 'stack') {
         if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
           arcadeAction('left');
@@ -2236,7 +2513,19 @@
       bindDrawingCanvasEvents();
       initLiarGame();
       renderAccountUI();
-      appendChatMessage('시스템', 'AI 없이 실제 플레이어 중심으로 구성된 SKY PARTY ROYAL입니다! 방을 만들거나 초대코드로 친구와 함께 즐겨보세요.', true);
+
+      try {
+        const lastId = localStorage.getItem('sky_party_last_acc');
+        const gateInput = document.getElementById('gateAccountInput');
+        if (lastId && gateInput) gateInput.value = lastId;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const roomParam = (urlParams.get('room') || '').trim().toUpperCase();
+        const gateRoom = document.getElementById('gateRoomCodeInput');
+        if (roomParam && gateRoom) gateRoom.value = roomParam;
+      } catch (e) {}
+
+      appendChatMessage('시스템', '먼저 계정 아이디를 만들어 입장한 뒤, [+ 방 만들기] 또는 초대코드로 친구와 실시간 같이하기를 즐겨보세요!', true);
     });
   </script>
 </body>
