@@ -3,1551 +3,1833 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SKY PARTY ROYAL — 모바일 & PC 멀티 아케이드</title>
+  <title>SKY PARTY ROYAL — 3D 보드 & 미니게임 아케이드</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+KR:wght@400;600;700;900&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@500;700;800;900&display=swap');
 
     :root {
-      --bg-deep: #0b1124;
-      --bg-mid: #161b3d;
-      --gold: #fbbf24;
-      --gold-deep: #d97706;
+      --bg-dark: #0f172a;
+      --panel-bg: rgba(15, 23, 42, 0.78);
+      --panel-border: rgba(255, 255, 255, 0.14);
+      --accent-pink: #f472b6;
+      --accent-cyan: #38bdf8;
+      --accent-amber: #fbbf24;
+      --accent-emerald: #34d399;
     }
 
     * {
       box-sizing: border-box;
-      touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
-    html, body {
+    body {
       margin: 0;
-      padding: 0;
-      min-height: 100%;
-      font-family: 'Noto Sans KR', 'Fredoka', sans-serif;
-      background: radial-gradient(circle at 20% 0%, #261b54 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(244, 114, 182, 0.22), transparent 36%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.22), transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(168, 85, 247, 0.18), transparent 45%),
+        linear-gradient(160deg, #090d16 0%, #111827 55%, #0b1120 100%);
       color: #f8fafc;
+      min-height: 100vh;
       overflow-x: hidden;
     }
 
-    .royal-card {
-      background: linear-gradient(155deg, rgba(30, 41, 78, 0.88), rgba(15, 23, 42, 0.94));
-      border: 1.5px solid rgba(251, 191, 36, 0.28);
-      box-shadow: 0 14px 36px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(12px);
+    .glass-card {
+      background: var(--panel-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--panel-border);
+      border-radius: 22px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    .glossy-btn {
-      background: linear-gradient(180deg, #fde047 0%, #f59e0b 55%, #b45309 100%);
-      color: #1e1b08;
-      font-weight: 900;
-      box-shadow: 0 5px 0 #78350f, 0 10px 20px rgba(245, 158, 11, 0.35);
-      transition: transform 0.1s ease, filter 0.15s ease;
+    .tactile-btn {
+      border-radius: 16px;
+      font-weight: 800;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35);
     }
 
-    .glossy-btn:hover:not(:disabled) {
-      filter: brightness(1.07);
-    }
-
-    .glossy-btn:active:not(:disabled) {
+    .tactile-btn:active:not(:disabled) {
       transform: translateY(3px);
-      box-shadow: 0 2px 0 #78350f, 0 4px 10px rgba(245, 158, 11, 0.25);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
     }
 
-    .glossy-btn:disabled {
+    .tactile-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
-      box-shadow: none;
     }
 
-    .nav-pill.active {
-      background: linear-gradient(135deg, #f59e0b, #ec4899);
-      color: #ffffff;
-      box-shadow: 0 4px 16px rgba(236, 72, 153, 0.45);
-      border-color: rgba(255, 255, 255, 0.4);
+    .tab-btn.active {
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 55%, #f472b6 100%);
+      color: #090d16;
+      font-weight: 900;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35);
     }
 
-    .fever-bg {
-      animation: feverHue 1.4s linear infinite;
-    }
-
-    @keyframes feverHue {
-      0% { filter: hue-rotate(0deg) saturate(1.35); }
-      100% { filter: hue-rotate(360deg) saturate(1.35); }
-    }
-
-    .shake-hit {
-      animation: shakeHit 0.32s ease;
-    }
-
-    @keyframes shakeHit {
-      0%, 100% { transform: translate(0, 0); }
-      20% { transform: translate(-7px, 4px); }
-      40% { transform: translate(7px, -5px); }
-      60% { transform: translate(-5px, -3px); }
-      80% { transform: translate(5px, 3px); }
-    }
-
-    .game-canvas-touch {
+    canvas.game-canvas {
+      display: block;
+      width: 100%;
+      border-radius: 18px;
       touch-action: none;
     }
 
-    ::-webkit-scrollbar {
+    .custom-scroll::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
-    ::-webkit-scrollbar-thumb {
+
+    .custom-scroll::-webkit-scrollbar-thumb {
       background: rgba(148, 163, 184, 0.35);
       border-radius: 999px;
     }
+
+    @keyframes popFloat {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.8); }
+      20% { opacity: 1; transform: translate(-50%, -6px) scale(1.06); }
+      100% { opacity: 0; transform: translate(-50%, -34px) scale(0.95); }
+    }
+
+    .floating-badge {
+      position: absolute;
+      left: 50%;
+      top: 32%;
+      pointer-events: none;
+      animation: popFloat 0.95s ease-out forwards;
+      z-index: 30;
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
-  <!-- 상단 네비게이션 및 방/초대코드 바 -->
-  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-amber-400/25 px-3 py-2.5">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div id="topAvatarBadge" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-300 via-orange-400 to-rose-500 flex items-center justify-center text-2xl shadow-lg border border-white/30">
-          🐇
+<body class="p-2 sm:p-4 md:p-6">
+  <div id="toastBanner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900/95 border border-sky-400/50 text-sky-200 text-xs sm:text-sm font-bold shadow-2xl"></div>
+
+  <div class="max-w-7xl mx-auto space-y-3 sm:space-y-4">
+    <!-- 상단 헤더 & 캐릭터/방/채팅 바 -->
+    <header class="glass-card p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 via-pink-500 to-indigo-600 flex items-center justify-center text-2xl shadow-lg">
+          👑
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <span class="font-black tracking-tight text-base sm:text-lg bg-gradient-to-r from-amber-200 via-yellow-300 to-pink-300 bg-clip-text text-transparent">
+            <h1 class="text-lg sm:text-xl font-black tracking-tight bg-gradient-to-r from-sky-300 via-pink-300 to-amber-200 bg-clip-text text-transparent">
               SKY PARTY ROYAL
-            </span>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-bold">
-              모바일 · PC 크로스
+            </h1>
+            <span class="px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">
+              LIVE ARCADE
             </span>
           </div>
-          <div class="text-xs text-slate-300 flex items-center gap-2">
-            <span id="topPlayerName" class="font-bold text-amber-200">로열 플레이어</span>
-            <span>•</span>
-            <span class="text-amber-300 font-semibold">👑 <span id="topCoins">10,000</span>G</span>
-          </div>
+          <p class="text-xs text-slate-400">내 캐릭터로 즐기는 3D 보드·퍼즐·레이싱·아케이드·루미큐브</p>
         </div>
       </div>
 
-      <!-- 방 코드 & 초대 & AI 봇 -->
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-        <div class="flex items-center gap-1.5 bg-slate-900 border border-amber-400/35 rounded-xl px-2.5 py-1.5 text-xs">
-          <span class="text-slate-400">방코드</span>
-          <span id="roomCodeDisplay" class="font-mono font-black text-amber-300 tracking-wider">SKY777</span>
-          <button onclick="copyInviteLink()" class="px-2 py-0.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/35 text-amber-200 font-bold transition">
-            초대복사
-          </button>
-          <button onclick="openJoinRoomPrompt()" class="px-2 py-0.5 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 text-sky-200 font-bold transition">
-            코드입장
+      <!-- 캐릭터 선택 & 초대코드 방 -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="charSelector" class="flex items-center gap-1 bg-slate-950/60 p-1 rounded-2xl border border-white/10"></div>
+
+        <div class="flex items-center gap-1.5 bg-slate-950/60 px-2.5 py-1.5 rounded-2xl border border-white/10 text-xs">
+          <span class="text-slate-400 font-semibold">방코드</span>
+          <input id="roomCodeInput" type="text" value="ROYAL7" maxlength="8"
+            class="w-16 bg-slate-800/90 text-amber-300 font-extrabold text-center rounded-lg px-1.5 py-1 outline-none border border-white/10 uppercase" />
+          <button onclick="joinOrCopyRoom()" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 font-bold border border-sky-400/30">
+            참여/복사
           </button>
         </div>
-        <button onclick="addAiBotToRoom()" class="px-2.5 py-1.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/40 text-indigo-200 text-xs font-bold transition">
-          + AI 봇 추가
-        </button>
-        <button onclick="openGateModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 text-xs font-bold transition">
-          닉네임/입장
-        </button>
       </div>
-    </div>
+    </header>
 
-    <!-- 모드 탭 바 -->
-    <nav class="max-w-7xl mx-auto mt-2 flex items-center gap-1.5 overflow-x-auto pb-1">
-      <button data-tab="lounge" onclick="switchTab('lounge')" class="nav-pill active shrink-0 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border border-slate-700/70 bg-slate-900/80 text-slate-200 transition">
-        🏰 라운지 허브
-      </button>
-      <button data-tab="marble" onclick="switchTab('marble')" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border border-slate-700/70 bg-slate-900/80 text-slate-200 transition">
+    <!-- 메인 모드 탭 네비게이션 -->
+    <nav class="glass-card p-1.5 flex items-center gap-1.5 overflow-x-auto custom-scroll">
+      <button id="tab-marble" onclick="switchTab('marble')" class="tab-btn active shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition">
         🎲 모두의마블 3D
       </button>
-      <button data-tab="puzzle" onclick="switchTab('puzzle')" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border border-slate-700/70 bg-slate-900/80 text-slate-200 transition">
-        ⚡ 액션퍼즐 패밀리
+      <button id="tab-puzzle" onclick="switchTab('puzzle')" class="tab-btn shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition">
+        🧩 액션퍼즐 패밀리
       </button>
-      <button data-tab="racing" onclick="switchTab('racing')" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border border-slate-700/70 bg-slate-900/80 text-slate-200 transition">
+      <button id="tab-racing" onclick="switchTab('racing')" class="tab-btn shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition">
         🏎️ 스카이 레이싱
       </button>
-      <button data-tab="arcade" onclick="switchTab('arcade')" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border border-slate-700/70 bg-slate-900/80 text-slate-200 transition">
-        🕹️ 계단·길건너·플래피
+      <button id="tab-arcade" onclick="switchTab('arcade')" class="tab-btn shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition">
+        🪜 계단·길건너·플래피
       </button>
-      <button data-tab="rummikub" onclick="switchTab('rummikub')" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border border-slate-700/70 bg-slate-900/80 text-slate-200 transition">
-        🃏 루미큐브
-      </button>
-      <button data-tab="studio" onclick="switchTab('studio')" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold border border-slate-700/70 bg-slate-900/80 text-slate-200 transition">
-        👗 캐릭터 꾸미기
+      <button id="tab-rummi" onclick="switchTab('rummi')" class="tab-btn shrink-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition">
+        🀄 루미큐브
       </button>
     </nav>
-  </header>
 
-  <!-- 토스트 알림 -->
-  <div id="toastBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 px-4 py-2 rounded-full bg-slate-900/95 border border-amber-400/60 text-amber-200 text-xs sm:text-sm font-bold shadow-2xl">
-    알림
-  </div>
+    <!-- 메인 그리드 (좌: 게임 스테이지 / 우: 파티 채팅 & 룸 보드) -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+      <main class="xl:col-span-9 space-y-4">
+        <!-- 1. 모두의마블 3D -->
+        <section id="panel-marble" class="glass-card p-3 sm:p-5 space-y-3 relative overflow-hidden">
+          <div id="marbleFxLayer" class="pointer-events-none absolute inset-0 z-20"></div>
 
-  <!-- 메인 콘텐츠 -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 space-y-5">
-    <!-- 1. 라운지 허브 -->
-    <section id="section-lounge" class="space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="royal-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-4">
-          <div class="flex items-center gap-4">
-            <div id="loungeAvatar" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-yellow-300 via-amber-500 to-pink-500 flex items-center justify-center text-4xl shadow-xl border-2 border-white/40">
-              🐇
-            </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="text-xs font-bold text-amber-300 uppercase tracking-wider">MY ROYAL PROFILE</div>
-              <div id="loungeNickname" class="text-xl font-black text-white">로열 플레이어</div>
-              <div id="loungeStyleBadge" class="text-xs text-slate-300 mt-0.5">노란토끼 • 골드 크라운 • 레인보우 오라</div>
+              <h2 class="text-base sm:text-lg font-black flex items-center gap-2">
+                <span>🎲 SKY MARBLE 3D</span>
+                <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">24칸 다이아몬드</span>
+              </h2>
+              <p class="text-xs text-slate-400">한 칸씩 점프하며 이동하고 도시 매입·빌라·빌딩·호텔 건설로 상대를 파산시키세요!</p>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button onclick="zoomMarbleCamera(-2.2)" class="tactile-btn px-3 py-1.5 bg-slate-800 text-slate-200 text-xs border border-white/10">🔍+</button>
+              <button onclick="zoomMarbleCamera(2.2)" class="tactile-btn px-3 py-1.5 bg-slate-800 text-slate-200 text-xs border border-white/10">🔍-</button>
+              <button onclick="resetMarbleCamera()" class="tactile-btn px-3 py-1.5 bg-slate-800 text-sky-300 text-xs border border-sky-400/25">↺ 정면</button>
             </div>
           </div>
-          <div class="grid grid-cols-3 gap-2 text-center bg-slate-950/60 rounded-2xl p-2.5 border border-white/10">
+
+          <!-- 플레이어 / AI 자산 카드 -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="rounded-2xl bg-slate-950/65 border border-sky-400/30 p-2.5 sm:p-3 flex items-center justify-between">
+              <div>
+                <div class="text-xs text-sky-300 font-extrabold flex items-center gap-1.5">
+                  <span id="playerAvatarBadge" class="text-base">🐰</span>
+                  <span>내 팀 (플레이어)</span>
+                </div>
+                <div id="marblePlayerCash" class="text-base sm:text-xl font-black text-white mt-0.5">2,500만</div>
+                <div id="marblePlayerSub" class="text-[11px] text-slate-400">위치: 출발지</div>
+              </div>
+              <div id="marbleDiceBadge" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-500 text-slate-950 font-black text-sm flex items-center justify-center shadow-lg">
+                0+0
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-slate-950/65 border border-rose-400/30 p-2.5 sm:p-3 flex items-center justify-between">
+              <div>
+                <div class="text-xs text-rose-300 font-extrabold flex items-center gap-1.5">
+                  <span>🦊</span>
+                  <span>라이벌 AI</span>
+                </div>
+                <div id="marbleAiCash" class="text-base sm:text-xl font-black text-white mt-0.5">2,500만</div>
+                <div id="marbleAiSub" class="text-[11px] text-slate-400">위치: 출발지</div>
+              </div>
+              <div class="text-right text-[11px] text-slate-400">
+                <div>도시 독점</div>
+                <div id="marbleCityCount" class="text-xs font-extrabold text-amber-300">0 / 18</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3D 캔버스 래퍼 -->
+          <div id="threeCanvasWrap" class="w-full h-[360px] sm:h-[440px] rounded-2xl overflow-hidden border border-white/10 bg-slate-950 relative cursor-grab active:cursor-grabbing"></div>
+
+          <!-- 하단 액션 바 -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-2xl bg-slate-950/70 border border-white/10 p-3">
+            <div class="text-xs sm:text-sm font-bold text-slate-200">
+              현재 칸: <span id="marbleCurrentTileText" class="text-amber-300 font-black">출발지 (특수)</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnMarbleRoll" onclick="handleMarbleRoll()" class="tactile-btn px-4 py-2.5 bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-xs sm:text-sm font-black">
+                🎲 ROLL 주사위
+              </button>
+              <button id="btnMarbleBuy" onclick="handleMarbleBuyOrBuild()" disabled class="tactile-btn px-4 py-2.5 bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 text-xs sm:text-sm font-black">
+                🏗️ 매입/건설
+              </button>
+              <button id="btnMarbleEndTurn" onclick="handleMarbleManualEndTurn()" disabled class="tactile-btn px-4 py-2.5 bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-extrabold">
+                ⏭️ 턴 종료
+              </button>
+            </div>
+          </div>
+
+          <div id="marbleLog" class="text-xs text-sky-200/90 bg-slate-950/50 rounded-xl px-3 py-2 border border-white/5">
+            🎲 SKY MARBLE 3D 보드가 준비되었습니다. 주사위를 굴려보세요!
+          </div>
+        </section>
+
+        <!-- 2. 액션퍼즐 패밀리 -->
+        <section id="panel-puzzle" class="hidden glass-card p-3 sm:p-5 space-y-3 relative">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="text-[11px] text-slate-400">보유 골드</div>
-              <div id="loungeCoins" class="text-sm font-black text-amber-300">10,000G</div>
+              <h2 class="text-base sm:text-lg font-black">🧩 액션퍼즐 패밀리</h2>
+              <p class="text-xs text-slate-400">니편내편(좌·우 분류)과 삼단정리(3매치 블록 터뜨리기)를 내 캐릭터로 즐겨보세요!</p>
             </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btnPuzzleSide" onclick="switchPuzzleSubMode('side')" class="tactile-btn px-3 py-1.5 bg-pink-500 text-white text-xs">
+                ↔️ 니편내편
+              </button>
+              <button id="btnPuzzleMatch" onclick="switchPuzzleSubMode('match')" class="tactile-btn px-3 py-1.5 bg-slate-800 text-slate-200 text-xs border border-white/10">
+                💎 삼단정리
+              </button>
+              <button onclick="startPuzzleFamilyRound()" class="tactile-btn px-3 py-1.5 bg-amber-400 text-slate-950 text-xs">
+                🔄 새 라운드
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-slate-950/60 p-2 border border-white/10">
+              <div class="text-[11px] text-slate-400">점수</div>
+              <div id="puzzleScore" class="text-base sm:text-lg font-black text-amber-300">0</div>
+            </div>
+            <div class="rounded-xl bg-slate-950/60 p-2 border border-white/10">
+              <div class="text-[11px] text-slate-400">콤보</div>
+              <div id="puzzleCombo" class="text-base sm:text-lg font-black text-pink-400">0x</div>
+            </div>
+            <div class="rounded-xl bg-slate-950/60 p-2 border border-white/10">
+              <div class="text-[11px] text-slate-400">남은 시간</div>
+              <div id="puzzleTime" class="text-base sm:text-lg font-black text-sky-300">45s</div>
+            </div>
+          </div>
+
+          <canvas id="puzzleCanvas" class="game-canvas h-[360px] sm:h-[410px] border border-white/10"></canvas>
+
+          <!-- 모바일 & 마우스 직관 조작 버튼 -->
+          <div id="puzzleSideControls" class="grid grid-cols-2 gap-3">
+            <button onclick="sortPuzzleSide('left')" class="tactile-btn py-3.5 bg-gradient-to-r from-sky-400 to-blue-600 text-white text-sm sm:text-base">
+              ⬅️ 좌측 팀 (A / ←)
+            </button>
+            <button onclick="sortPuzzleSide('right')" class="tactile-btn py-3.5 bg-gradient-to-r from-rose-400 to-pink-600 text-white text-sm sm:text-base">
+              우측 팀 (D / →) ➡️
+            </button>
+          </div>
+          <div id="puzzleMatchTip" class="hidden text-center text-xs text-emerald-300 font-bold bg-slate-950/60 py-2.5 rounded-xl border border-emerald-400/20">
+            인접한 두 블록을 클릭/터치하거나 드래그해서 같은 무늬 3개 이상을 맞추세요!
+          </div>
+        </section>
+
+        <!-- 3. 스카이 레이싱 -->
+        <section id="panel-racing" class="hidden glass-card p-3 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="text-[11px] text-slate-400">방 멤버</div>
-              <div id="loungeMemberCount" class="text-sm font-black text-emerald-300">1명</div>
+              <h2 class="text-base sm:text-lg font-black">🏎️ SKY RACING 3-LANE</h2>
+              <p class="text-xs text-slate-400">차선을 바꾸며 코인과 부스터를 먹고 장애물을 피하세요! (← / → 또는 아래 버튼)</p>
             </div>
+            <button onclick="initRacingGame()" class="tactile-btn px-3.5 py-1.5 bg-amber-400 text-slate-950 text-xs">
+              🔄 다시 달리기
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-slate-950/60 p-2 border border-white/10">
+              <div class="text-[11px] text-slate-400">거리/점수</div>
+              <div id="racingScore" class="text-base sm:text-lg font-black text-amber-300">0</div>
+            </div>
+            <div class="rounded-xl bg-slate-950/60 p-2 border border-white/10">
+              <div class="text-[11px] text-slate-400">속도</div>
+              <div id="racingSpeed" class="text-base sm:text-lg font-black text-cyan-300">120 km/h</div>
+            </div>
+            <div class="rounded-xl bg-slate-950/60 p-2 border border-white/10">
+              <div class="text-[11px] text-slate-400">상태</div>
+              <div id="racingStatus" class="text-base sm:text-lg font-black text-emerald-300">주행 중</div>
+            </div>
+          </div>
+
+          <canvas id="racingCanvas" class="game-canvas h-[360px] sm:h-[420px] border border-white/10"></canvas>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="moveRacingLane(-1)" class="tactile-btn py-3.5 bg-slate-800 hover:bg-slate-700 text-sky-300 text-sm sm:text-base border border-sky-400/30">
+              ⬅️ 좌측 차선 (←)
+            </button>
+            <button onclick="moveRacingLane(1)" class="tactile-btn py-3.5 bg-slate-800 hover:bg-slate-700 text-pink-300 text-sm sm:text-base border border-pink-400/30">
+              우측 차선 (→) ➡️
+            </button>
+          </div>
+        </section>
+
+        <!-- 4. 무한의 계단 / 길건너 친구들 / 플래피 버드 -->
+        <section id="panel-arcade" class="hidden glass-card p-3 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="text-[11px] text-slate-400">최고 콤보</div>
-              <div id="loungeBestCombo" class="text-sm font-black text-pink-300">0</div>
+              <h2 class="text-base sm:text-lg font-black">🪜 무한의 계단 · 길건너 · 플래피</h2>
+              <p class="text-xs text-slate-400">선택한 내 캐릭터가 그대로 출전하는 원터치·방향키 아케이드 모음!</p>
             </div>
-          </div>
-          <div class="flex gap-2">
-            <button onclick="switchTab('studio')" class="flex-1 py-2.5 rounded-xl bg-pink-500/25 hover:bg-pink-500/40 border border-pink-400/40 text-pink-200 text-xs sm:text-sm font-bold transition">
-              👗 캐릭터 꾸미기
-            </button>
-            <button onclick="copyInviteLink()" class="flex-1 glossy-btn py-2.5 rounded-xl text-xs sm:text-sm">
-              🔗 초대 링크 복사
-            </button>
-          </div>
-        </div>
-
-        <div class="lg:col-span-2 royal-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-4">
-          <div>
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-bold mb-2">
-              ✨ MOBILE & DESKTOP PARTY PLAYGROUND
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
-              친구와 한 방에서 즐기는 3D 보드 & 초스피드 파티 아케이드
-            </h1>
-            <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
-              스마트폰과 PC에서 같은 <span class="text-amber-300 font-bold">6자리 방코드</span>로 접속하면 같은 방 멤버가 되어 실시간 채팅과 보드·미니게임을 함께 즐길 수 있습니다. 화면 터치와 스와이프로 모바일에서도 한 손 조작이 가능합니다.
-            </p>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <button onclick="switchTab('marble')" class="p-3 rounded-2xl bg-gradient-to-br from-amber-500/20 to-orange-600/20 hover:from-amber-500/35 hover:to-orange-600/35 border border-amber-400/35 text-left transition">
-              <div class="text-2xl mb-1">🎲</div>
-              <div class="font-black text-sm text-white">모두의마블 3D</div>
-              <div class="text-[11px] text-amber-200/80">독점·건설·통행료 폭죽</div>
-            </button>
-            <button onclick="switchTab('puzzle')" class="p-3 rounded-2xl bg-gradient-to-br from-pink-500/20 to-purple-600/20 hover:from-pink-500/35 hover:to-purple-600/35 border border-pink-400/35 text-left transition">
-              <div class="text-2xl mb-1">⚡</div>
-              <div class="font-black text-sm text-white">액션퍼즐 패밀리</div>
-              <div class="text-[11px] text-pink-200/80">니편내편·피버 콤보</div>
-            </button>
-            <button onclick="switchTab('racing')" class="p-3 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 hover:from-cyan-500/35 hover:to-blue-600/35 border border-cyan-400/35 text-left transition">
-              <div class="text-2xl mb-1">🏎️</div>
-              <div class="font-black text-sm text-white">스카이 레이싱</div>
-              <div class="text-[11px] text-cyan-200/80">스와이프 차선·점프</div>
-            </button>
-            <button onclick="switchTab('arcade')" class="p-3 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-600/20 hover:from-emerald-500/35 hover:to-teal-600/35 border border-emerald-400/35 text-left transition">
-              <div class="text-2xl mb-1">🕹️</div>
-              <div class="font-black text-sm text-white">계단·길건너·플래피</div>
-              <div class="text-[11px] text-emerald-200/80">좌우 탭 초집중 3종</div>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 현재 방 참여자 카드 -->
-      <div class="royal-card rounded-3xl p-4">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="font-black text-sm sm:text-base text-amber-200">👥 현재 방 참가자</h2>
-          <button onclick="addAiBotToRoom()" class="px-3 py-1 rounded-xl bg-indigo-500/30 hover:bg-indigo-500/45 border border-indigo-400/40 text-xs font-bold text-indigo-100">
-            + AI 봇 초대
-          </button>
-        </div>
-        <div id="roomMembersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
-      </div>
-    </section>
-
-    <!-- 2. 모두의마블 3D -->
-    <section id="section-marble" class="hidden space-y-3">
-      <div class="royal-card rounded-3xl p-3 sm:p-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 class="text-lg sm:text-xl font-black text-amber-300">🎲 SKY MARBLE 3D</h2>
-            <p id="marbleStatusText" class="text-xs text-slate-300">주사위를 굴려 도시를 매입하고 독점을 노려보세요!</p>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button onclick="adjustMarbleZoom(-2.2)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold">🔍+</button>
-            <button onclick="adjustMarbleZoom(2.2)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold">🔍-</button>
-            <button onclick="resetMarbleCamera()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold">↺ 정면</button>
-          </div>
-        </div>
-
-        <!-- 3D 캔버스 + 오버레이 -->
-        <div class="relative w-full h-[360px] sm:h-[460px] rounded-2xl overflow-hidden border border-amber-400/30 bg-slate-950">
-          <canvas id="marbleCanvas" class="w-full h-full block game-canvas-touch"></canvas>
-
-          <!-- 임팩트 배너 -->
-          <div id="marbleImpactBanner" class="pointer-events-none hidden absolute inset-x-4 top-1/2 -translate-y-1/2 z-20 text-center">
-            <div class="inline-block px-5 py-3 rounded-2xl bg-slate-950/90 border-2 border-amber-300 shadow-2xl">
-              <div id="marbleImpactTitle" class="text-xl sm:text-3xl font-black text-amber-300 drop-shadow"></div>
-              <div id="marbleImpactSub" class="text-xs sm:text-sm font-bold text-white mt-0.5"></div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btnModeStairs" onclick="startArcadeMode('stairs')" class="tactile-btn px-3 py-1.5 bg-sky-400 text-slate-950 text-xs">
+                🪜 무한의 계단
+              </button>
+              <button id="btnModeCrossy" onclick="startArcadeMode('crossy')" class="tactile-btn px-3 py-1.5 bg-slate-800 text-slate-200 text-xs border border-white/10">
+                🚦 길건너 친구들
+              </button>
+              <button id="btnModeFlappy" onclick="startArcadeMode('flappy')" class="tactile-btn px-3 py-1.5 bg-slate-800 text-slate-200 text-xs border border-white/10">
+                🐦 플래피 버드
+              </button>
             </div>
           </div>
 
-          <!-- 4모서리 플레이어 HUD -->
-          <div id="marbleCornerHud" class="pointer-events-none absolute inset-2 z-10 flex flex-col justify-between">
-            <div class="flex justify-between gap-2">
-              <div id="mHud0" class="w-36 sm:w-48 rounded-xl bg-slate-950/80 border border-white/15 px-2.5 py-1.5 text-[11px] sm:text-xs"></div>
-              <div id="mHud1" class="w-36 sm:w-48 rounded-xl bg-slate-950/80 border border-white/15 px-2.5 py-1.5 text-[11px] sm:text-xs"></div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-slate-950/60 p-2 border border-white/10">
+              <div class="text-[11px] text-slate-400">현재 점수</div>
+              <div id="arcadeScore" class="text-base sm:text-lg font-black text-amber-300">0</div>
             </div>
-            <div class="flex justify-between gap-2">
-              <div id="mHud2" class="w-36 sm:w-48 rounded-xl bg-slate-950/80 border border-white/15 px-2.5 py-1.5 text-[11px] sm:text-xs"></div>
-              <div id="mHud3" class="w-36 sm:w-48 rounded-xl bg-slate-950/80 border border-white/15 px-2.5 py-1.5 text-[11px] sm:text-xs"></div>
+            <div class="rounded-xl bg-slate-950/60 p-2 border border-white/10">
+              <div class="text-[11px] text-slate-400">최고 기록</div>
+              <div id="arcadeBest" class="text-base sm:text-lg font-black text-emerald-300">0</div>
+            </div>
+            <div class="rounded-xl bg-slate-950/60 p-2 border border-white/10">
+              <div class="text-[11px] text-slate-400">진행 상태</div>
+              <div id="arcadeState" class="text-base sm:text-lg font-black text-sky-300">플레이 중</div>
             </div>
           </div>
-        </div>
 
-        <!-- 하단 조작 바 -->
-        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 bg-slate-950/75 border border-white/10 rounded-2xl p-2.5">
-          <div class="text-xs sm:text-sm font-bold text-slate-200">
-            현재 칸: <span id="marbleCurrentTileInfo" class="text-amber-300">출발지</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <button id="btnMarbleRoll" onclick="handleMarbleRoll()" class="glossy-btn px-4 py-2 rounded-xl text-xs sm:text-sm">
-              🎲 ROLL 주사위
+          <canvas id="arcadeCanvas" class="game-canvas h-[360px] sm:h-[420px] border border-white/10"></canvas>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <button id="btnArcadeLeft" onclick="arcadeAction('left')" class="tactile-btn py-3.5 bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs sm:text-sm font-black border border-sky-400/30">
+              ⬅️ 좌측 (←)
             </button>
-            <button id="btnMarbleBuy" onclick="handleMarbleBuyOrBuild()" disabled class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-35 text-slate-950 font-black text-xs sm:text-sm transition">
-              🏗️ 매입/건설
+            <button id="btnArcadeUp" onclick="arcadeAction('up')" class="tactile-btn py-3.5 bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 text-xs sm:text-sm font-black">
+              ⬆️ 전진/점프
             </button>
-            <button id="btnMarbleEndTurn" onclick="handleMarbleManualEndTurn()" disabled class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-35 text-slate-950 font-black text-xs sm:text-sm transition">
-              ⏭️ 턴 종료
+            <button id="btnArcadeRight" onclick="arcadeAction('right')" class="tactile-btn py-3.5 bg-slate-800 hover:bg-slate-700 text-pink-300 text-xs sm:text-sm font-black border border-pink-400/30">
+              우측 (→) ➡️
             </button>
           </div>
+        </section>
+
+        <!-- 5. 루미큐브 -->
+        <section id="panel-rummi" class="hidden glass-card p-3 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-black">🀄 RUMMIKUB ROYAL</h2>
+              <p class="text-xs text-slate-400">같은 숫자(다른 색 3~4장) 또는 같은 색 연속 숫자(3장 이상) 조합을 만들어 제출하세요!</p>
+            </div>
+            <button onclick="initRummikubGame()" class="tactile-btn px-3.5 py-1.5 bg-amber-400 text-slate-950 text-xs">
+              🔄 새 게임
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-slate-950/65 p-3 border border-white/10">
+            <div id="rummiStatus" class="text-xs sm:text-sm font-bold text-sky-200">
+              타일을 클릭해 선택한 뒤 [조합 제출]을 누르세요.
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="submitSelectedRummiTiles()" class="tactile-btn px-3.5 py-2 bg-emerald-400 text-slate-950 text-xs font-black">
+                ✅ 조합 제출
+              </button>
+              <button onclick="drawRummiTile()" class="tactile-btn px-3.5 py-2 bg-sky-400 text-slate-950 text-xs font-black">
+                🃏 타일 뽑기
+              </button>
+              <button onclick="clearRummiSelection()" class="tactile-btn px-3 py-2 bg-slate-700 text-slate-200 text-xs font-bold">
+                선택 해제
+              </button>
+            </div>
+          </div>
+
+          <!-- 테이블 위 완성된 조합 영역 -->
+          <div class="rounded-2xl bg-emerald-950/35 border border-emerald-400/20 p-3 min-h-[120px]">
+            <div class="text-xs font-extrabold text-emerald-300 mb-2">테이블 조합 (MELD TABLE)</div>
+            <div id="rummiTableArea" class="flex flex-wrap gap-2.5"></div>
+          </div>
+
+          <!-- 내 손패 영역 -->
+          <div class="rounded-2xl bg-slate-950/70 border border-white/10 p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold text-amber-300">내 손패 (<span id="rummiHandCount">0</span>장)</span>
+              <span class="text-[11px] text-slate-400">AI 손패: <span id="rummiAiCount">0</span>장 · 더미: <span id="rummiPoolCount">0</span>장</span>
+            </div>
+            <div id="rummiHandArea" class="flex flex-wrap gap-2"></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- 우측 파티 룸 & 실시간 채팅 패널 -->
+      <aside class="xl:col-span-3 space-y-4">
+        <div class="glass-card p-3.5 sm:p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black text-white">👥 파티 멤버 & 룸 상태</h3>
+            <span id="roomBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-sky-400/15 text-sky-300 border border-sky-400/30">
+              #ROYAL7
+            </span>
+          </div>
+          <div id="partyMemberList" class="space-y-2 text-xs"></div>
         </div>
 
-        <div id="marbleLogBox" class="mt-2.5 max-h-24 overflow-y-auto rounded-xl bg-slate-950/70 border border-white/10 p-2.5 text-xs text-slate-300 space-y-1"></div>
-      </div>
-    </section>
-
-    <!-- 3. 액션퍼즐 패밀리 -->
-    <section id="section-puzzle" class="hidden space-y-3">
-      <div id="puzzleContainer" class="royal-card rounded-3xl p-4 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 class="text-lg sm:text-xl font-black text-pink-300">⚡ 액션퍼즐 패밀리 — 니편내편 초스피드</h2>
-            <p class="text-xs text-slate-300">내 캐릭터(좌측)와 라이벌 여우(우측)를 화면 터치·스와이프 또는 ←/→ 키로 빠르게 분류하세요!</p>
-          </div>
-          <div class="flex items-center gap-3 bg-slate-950/80 px-3.5 py-2 rounded-2xl border border-pink-400/30 text-xs sm:text-sm font-black">
-            <span>점수 <span id="pzScore" class="text-amber-300">0</span></span>
-            <span>콤보 <span id="pzCombo" class="text-pink-300">0</span></span>
-            <span>피버 <span id="pzFever" class="text-cyan-300">0%</span></span>
-            <span>남은시간 <span id="pzTime" class="text-emerald-300">25.0s</span></span>
-          </div>
+        <div class="glass-card p-3.5 sm:p-4 space-y-3">
+          <h3 class="text-sm font-black text-white">💬 파티 채팅</h3>
+          <div id="chatMessages" class="h-56 sm:h-64 overflow-y-auto custom-scroll space-y-2 pr-1 text-xs"></div>
+          <form onsubmit="sendChatMessage(event)" class="flex items-center gap-1.5">
+            <input id="chatInput" type="text" placeholder="메시지 입력..." maxlength="120"
+              class="flex-1 bg-slate-950/80 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-sky-400" />
+            <button type="submit" class="tactile-btn px-3 py-2 bg-sky-400 text-slate-950 text-xs font-black">
+              전송
+            </button>
+          </form>
         </div>
-
-        <canvas id="puzzleCanvas" class="w-full h-[290px] sm:h-[340px] rounded-2xl bg-slate-950 border border-pink-400/25 block game-canvas-touch"></canvas>
-
-        <div class="mt-3 grid grid-cols-3 gap-2.5">
-          <button onclick="sortPuzzleSide('left')" class="py-3.5 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 text-slate-950 font-black text-sm sm:text-base shadow-lg active:scale-95 transition">
-            ⬅️ 내 편 (왼쪽)
-          </button>
-          <button onclick="startPuzzleFamilyRound()" class="py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-black text-xs sm:text-sm transition">
-            🔄 새 라운드
-          </button>
-          <button onclick="sortPuzzleSide('right')" class="py-3.5 rounded-2xl bg-gradient-to-b from-pink-400 to-rose-600 text-white font-black text-sm sm:text-base shadow-lg active:scale-95 transition">
-            상대 편 (오른쪽) ➡️
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. 스카이 레이싱 -->
-    <section id="section-racing" class="hidden space-y-3">
-      <div class="royal-card rounded-3xl p-4 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 class="text-lg sm:text-xl font-black text-cyan-300">🏎️ 스카이 서킷 레이싱</h2>
-            <p class="text-xs text-slate-300">좌/우 스와이프로 차선 변경, 위로 스와이프나 화면 탭으로 점프! (키보드 ←/→, Space)</p>
-          </div>
-          <div class="flex items-center gap-3 bg-slate-950/80 px-3.5 py-2 rounded-2xl border border-cyan-400/30 text-xs sm:text-sm font-black">
-            <span>거리 <span id="rcDist" class="text-cyan-300">0m</span></span>
-            <span>점수 <span id="rcScore" class="text-amber-300">0</span></span>
-            <span id="rcStatus" class="text-emerald-300">주행 중</span>
-          </div>
-        </div>
-        <canvas id="racingCanvas" class="w-full h-[300px] sm:h-[360px] rounded-2xl bg-slate-950 border border-cyan-400/25 block game-canvas-touch"></canvas>
-        <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex gap-2">
-            <button onclick="moveRacingLane(-1)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-sm">⬅️ 좌차선</button>
-            <button onclick="jumpRacingCar()" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-sm">⬆️ 점프</button>
-            <button onclick="moveRacingLane(1)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-sm">우차선 ➡️</button>
-          </div>
-          <button onclick="initRacingGame()" class="glossy-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm">🔄 재시작</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. 계단 · 길건너 · 플래피 -->
-    <section id="section-arcade" class="hidden space-y-3">
-      <div class="royal-card rounded-3xl p-4 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div class="flex gap-1.5">
-            <button id="arcBtnStairs" onclick="startArcadeMode('stairs')" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs sm:text-sm">🪜 천국의 계단</button>
-            <button id="arcBtnCross" onclick="startArcadeMode('cross')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-black text-xs sm:text-sm">🐔 길건너</button>
-            <button id="arcBtnFlappy" onclick="startArcadeMode('flappy')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-black text-xs sm:text-sm">🐦 플래피</button>
-          </div>
-          <div class="text-xs sm:text-sm font-black bg-slate-950/80 px-3.5 py-2 rounded-2xl border border-emerald-400/30">
-            점수 <span id="arcScore" class="text-emerald-300">0</span> • <span id="arcStateText" class="text-amber-300">플레이 중</span>
-          </div>
-        </div>
-        <canvas id="arcadeCanvas" class="w-full h-[300px] sm:h-[350px] rounded-2xl bg-slate-950 border border-emerald-400/25 block game-canvas-touch"></canvas>
-        <div class="mt-3 grid grid-cols-3 gap-2">
-          <button onclick="arcadeAction('left')" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-xs sm:text-sm">⬅️ 왼쪽 / 전환</button>
-          <button onclick="startArcadeMode(arcadeState.mode)" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-xs sm:text-sm">🔄 다시하기</button>
-          <button onclick="arcadeAction('right')" class="py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm">➡️ 오르기 / 점프</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. 루미큐브 -->
-    <section id="section-rummikub" class="hidden space-y-3">
-      <div class="royal-card rounded-3xl p-4 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 class="text-lg sm:text-xl font-black text-amber-300">🃏 로열 루미큐브</h2>
-            <p class="text-xs text-slate-300">같은 숫자(다른 색 3~4장) 또는 같은 색 연속 숫자(3장 이상)를 선택해 보드에 내려놓으세요!</p>
-          </div>
-          <div class="flex gap-2">
-            <button onclick="playSelectedRummiTiles()" class="glossy-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm">✨ 선택 타일 제출</button>
-            <button onclick="drawRummiTile()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold">➕ 타일 뽑기</button>
-            <button onclick="initRummikubGame()" class="px-3.5 py-2 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/40 text-xs sm:text-sm font-bold">🔄 새 게임</button>
-          </div>
-        </div>
-        <div class="mb-3">
-          <div class="text-xs font-bold text-slate-400 mb-1.5">중앙 테이블 세트</div>
-          <div id="rummiTableArea" class="min-h-[92px] rounded-2xl bg-slate-950/80 border border-white/10 p-3 flex flex-wrap gap-2"></div>
-        </div>
-        <div>
-          <div class="text-xs font-bold text-amber-300 mb-1.5">내 손패 (탭하여 선택)</div>
-          <div id="rummiHandArea" class="min-h-[84px] rounded-2xl bg-slate-950/80 border border-amber-400/25 p-3 flex flex-wrap gap-2"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 7. 캐릭터 꾸미기 -->
-    <section id="section-studio" class="hidden space-y-3">
-      <div class="royal-card rounded-3xl p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div class="flex flex-col items-center justify-center bg-slate-950/70 rounded-2xl p-6 border border-amber-400/25">
-          <div id="studioAvatar" class="w-28 h-28 rounded-3xl bg-gradient-to-br from-yellow-300 via-amber-500 to-pink-500 flex items-center justify-center text-6xl shadow-2xl border-4 border-white/40 mb-3">
-            🐇
-          </div>
-          <div id="studioNamePreview" class="text-xl font-black text-white">로열 플레이어</div>
-          <div id="studioDescPreview" class="text-xs text-amber-200 mt-1">노란토끼 • 골드 크라운 • 레인보우 오라</div>
-        </div>
-
-        <div class="space-y-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">닉네임</label>
-            <input id="studioNickInput" type="text" maxlength="14" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
-          </div>
-          <div>
-            <div class="text-xs font-bold text-slate-300 mb-1.5">캐릭터 종족</div>
-            <div id="studioSpeciesList" class="grid grid-cols-3 gap-2"></div>
-          </div>
-          <div>
-            <div class="text-xs font-bold text-slate-300 mb-1.5">액세서리/오라</div>
-            <div id="studioGearList" class="grid grid-cols-2 gap-2"></div>
-          </div>
-          <button onclick="saveCharacterStudio()" class="glossy-btn w-full py-3 rounded-xl text-sm">
-            💾 캐릭터 저장 & 방에 반영
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 실시간 파티 채팅 박스 -->
-    <section class="royal-card rounded-3xl p-3.5 sm:p-4">
-      <div class="flex items-center justify-between mb-2">
-        <span class="text-xs sm:text-sm font-black text-amber-200">💬 실시간 파티 채팅 (<span id="chatRoomCodeLabel">SKY777</span>)</span>
-        <span class="text-[11px] text-slate-400">같은 방코드 멤버와 채팅이 공유됩니다</span>
-      </div>
-      <div id="chatLogBox" class="h-28 overflow-y-auto rounded-2xl bg-slate-950/80 border border-white/10 p-2.5 space-y-1.5 text-xs">
-        <div class="text-slate-400">방에 입장했습니다. 친구에게 초대코드를 공유해 함께 놀아보세요!</div>
-      </div>
-      <form onsubmit="handleChatSubmit(event)" class="mt-2.5 flex gap-2">
-        <input id="chatInput" type="text" maxlength="120" placeholder="메시지를 입력하세요..." class="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400" />
-        <button type="submit" class="glossy-btn px-4 py-2 rounded-xl text-xs sm:text-sm">전송</button>
-      </form>
-    </section>
-  </main>
-
-  <!-- 입장 게이트 모달 -->
-  <div id="gateModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="royal-card max-w-md w-full rounded-3xl p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-black text-amber-300">🎟️ SKY PARTY ROYAL 입장</h3>
-        <button onclick="closeGateModal()" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
-      </div>
-      <div>
-        <label class="block text-xs font-bold text-slate-300 mb-1">내 닉네임</label>
-        <input id="gateNickInput" type="text" maxlength="14" placeholder="닉네임 입력" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
-      </div>
-      <div>
-        <div class="text-xs font-bold text-slate-300 mb-1.5">캐릭터 선택</div>
-        <div id="gateCharGrid" class="grid grid-cols-3 gap-2"></div>
-      </div>
-      <div>
-        <label class="block text-xs font-bold text-slate-300 mb-1">참여할 방코드 (선택)</label>
-        <input id="gateRoomInput" type="text" maxlength="8" placeholder="예: SKY777" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white uppercase font-mono" />
-      </div>
-      <div class="flex gap-2">
-        <button onclick="enterPartyFromGate()" class="glossy-btn flex-1 py-2.5 rounded-xl text-sm">입장하기</button>
-        <button onclick="quickGuestEnter()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold">빠른 게스트</button>
-      </div>
+      </aside>
     </div>
   </div>
 
-  <!-- 코드 입장 커스텀 모달 -->
-  <div id="joinRoomModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="royal-card max-w-sm w-full rounded-3xl p-5 space-y-3">
+  <!-- 모두의마블 도시 매입/건설 선택 모달 -->
+  <div id="marbleBuildModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card max-w-md w-full p-5 space-y-4 border border-amber-400/40">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-sky-300">🔗 초대코드로 같은 방 합류</h3>
-        <button onclick="closeJoinRoomModal()" class="text-slate-400 hover:text-white font-bold">✕</button>
+        <div>
+          <div class="text-[11px] font-extrabold text-amber-300">CITY PURCHASE & CONSTRUCTION</div>
+          <h3 id="buildModalTitle" class="text-lg font-black text-white">서울</h3>
+        </div>
+        <button onclick="closeMarbleBuildModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold">✕</button>
       </div>
-      <p class="text-xs text-slate-300">친구에게 받은 6자리 방코드를 입력하면 같은 방 멤버로 연결됩니다.</p>
-      <input id="joinCodeInput" type="text" maxlength="8" placeholder="방코드 입력 (예: A1B2C3)" class="w-full rounded-xl bg-slate-950 border border-sky-400/40 px-3 py-2.5 text-sm text-white uppercase font-mono tracking-wider" />
-      <div class="flex gap-2">
-        <button onclick="submitJoinRoomCode()" class="glossy-btn flex-1 py-2.5 rounded-xl text-xs sm:text-sm">방 합류</button>
-        <button onclick="closeJoinRoomModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-xs font-bold">취소</button>
+
+      <div id="buildOptionsList" class="space-y-2 text-xs"></div>
+
+      <div class="rounded-xl bg-slate-950/75 p-3 border border-white/10 flex items-center justify-between text-xs">
+        <div>
+          <div class="text-slate-400">총 결제 금액</div>
+          <div id="buildTotalCostText" class="text-base font-black text-amber-300">0만</div>
+        </div>
+        <div class="text-right">
+          <div class="text-slate-400">예상 통행료</div>
+          <div id="buildExpectedTollText" class="text-base font-black text-emerald-300">0만</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="closeMarbleBuildModal()" class="tactile-btn py-2.5 bg-slate-800 text-slate-200 text-xs">
+          취소
+        </button>
+        <button id="confirmMarbleBuildBtn" onclick="confirmMarbleBuildSelection()" class="tactile-btn py-2.5 bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-xs font-black">
+          구매 확정
+        </button>
       </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 전역 상태 & 방 동기화 (BroadcastChannel + 메모리)
+    // 1. 공통 캐릭터 / 방 / 채팅 / UI 상태
     // =========================================================================
-    const SPECIES_LIST = [
-      { id: 'yellow_rabbit', emoji: '🐇', name: '노란토끼', color: '#facc15' },
-      { id: 'fox', emoji: '🦊', name: '스카이여우', color: '#fb923c' },
-      { id: 'bear', emoji: '🐻', name: '허니곰돌이', color: '#d97706' },
-      { id: 'robot', emoji: '🤖', name: '메카로봇', color: '#38bdf8' },
-      { id: 'royal', emoji: '👑', name: '로열프린스', color: '#f472b6' },
-      { id: 'cat', emoji: '🐱', name: '별빛고양이', color: '#c084fc' }
-    ];
-
-    const GEAR_LIST = [
-      { id: 'crown', label: '골드 크라운' },
-      { id: 'sunglasses', label: '네온 선글라스' },
-      { id: 'aura', label: '레인보우 오라' },
-      { id: 'wings', label: '스카이 윙' }
+    const CHARACTERS = [
+      { id: 'bunny', name: '스카이 버니', emoji: '🐰', color: '#f472b6' },
+      { id: 'cat', name: '네온 냥이', emoji: '🐱', color: '#38bdf8' },
+      { id: 'dino', name: '롤리 공룡', emoji: '🦖', color: '#34d399' },
+      { id: 'bear', name: '허니 베어', emoji: '🐻', color: '#fbbf24' },
+      { id: 'panda', name: '모찌 판다', emoji: '🐼', color: '#c084fc' }
     ];
 
     const appState = {
-      playerId: 'p_' + Math.random().toString(36).slice(2, 8),
-      nickname: '로열 플레이어',
-      speciesId: 'yellow_rabbit',
-      gearId: 'crown',
-      coins: 10000,
-      bestCombo: 0,
-      roomCode: 'SKY777',
-      members: []
+      charId: 'bunny',
+      roomCode: 'ROYAL7',
+      activeTab: 'marble',
+      messages: [
+        { sender: '시스템', emoji: '👑', text: 'SKY PARTY ROYAL에 오신 것을 환영합니다!' },
+        { sender: '라이벌 AI', emoji: '🦊', text: '마블 한 판이나 계단·레이싱 승부 어때요?' }
+      ]
     };
 
-    let roomChannel = null;
-
-    function getSpecies() {
-      return SPECIES_LIST.find(s => s.id === appState.speciesId) || SPECIES_LIST[0];
-    }
-
-    function getGear() {
-      return GEAR_LIST.find(g => g.id === appState.gearId) || GEAR_LIST[0];
+    function getCurrentChar() {
+      return CHARACTERS.find(c => c.id === appState.charId) || CHARACTERS[0];
     }
 
     function showToast(msg) {
       const el = document.getElementById('toastBanner');
-      if (!el) return;
       el.textContent = msg;
-      el.classList.remove('opacity-0');
-      el.classList.add('opacity-100');
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => {
-        el.classList.remove('opacity-100');
-        el.classList.add('opacity-0');
-      }, 2200);
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2200);
     }
 
-    function connectRoomChannel(code) {
-      appState.roomCode = (code || 'SKY777').toUpperCase().trim();
-      if (roomChannel) {
-        try { roomChannel.close(); } catch (_) {}
-      }
-      if ('BroadcastChannel' in window) {
-        roomChannel = new BroadcastChannel('sky_party_room_' + appState.roomCode);
-        roomChannel.onmessage = (ev) => {
-          const data = ev.data;
-          if (!data || data.senderId === appState.playerId) return;
-          if (data.type === 'CHAT') {
-            appendChatLine(data.senderName, data.senderEmoji, data.text, false);
-          } else if (data.type === 'HELLO' || data.type === 'SYNC_MEMBERS') {
-            upsertMember({
-              id: data.member.id,
-              name: data.member.name,
-              emoji: data.member.emoji,
-              isAi: false
-            });
-            if (data.type === 'HELLO') {
-              postRoomMessage({
-                type: 'SYNC_MEMBERS',
-                member: getSelfMemberPayload()
-              });
-            }
-          }
+    function renderGateCharGrid() {
+      const wrap = document.getElementById('charSelector');
+      wrap.innerHTML = '';
+      CHARACTERS.forEach(ch => {
+        const active = ch.id === appState.charId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = ch.name;
+        btn.className = `w-9 h-9 rounded-xl flex items-center justify-center text-lg transition ${
+          active ? 'bg-amber-400 text-slate-950 scale-105 shadow-md' : 'hover:bg-white/10'
+        }`;
+        btn.textContent = ch.emoji;
+        btn.onclick = () => {
+          appState.charId = ch.id;
+          renderGateCharGrid();
+          syncSelfMemberProfile();
+          ThreeWorld.updatePieceEmojis();
+          showToast(`캐릭터가 '${ch.name} ${ch.emoji}'로 변경되었습니다!`);
         };
-      }
-      upsertMember(getSelfMemberPayload());
-      postRoomMessage({ type: 'HELLO', member: getSelfMemberPayload() });
-      refreshAllUI();
+        wrap.appendChild(btn);
+      });
     }
 
-    function getSelfMemberPayload() {
-      const sp = getSpecies();
-      return {
-        id: appState.playerId,
-        name: appState.nickname,
-        emoji: sp.emoji,
-        isAi: false
-      };
-    }
-
-    function postRoomMessage(payload) {
-      if (!roomChannel) return;
-      try {
-        roomChannel.postMessage({ ...payload, senderId: appState.playerId });
-      } catch (_) {}
-    }
-
-    function upsertMember(member) {
-      const idx = appState.members.findIndex(m => m.id === member.id);
-      if (idx >= 0) {
-        appState.members[idx] = { ...appState.members[idx], ...member };
-      } else {
-        appState.members.push(member);
-      }
-      syncMarblePlayersFromRoomMembers();
-      renderRoomMembers();
-    }
-
-    function addAiBotToRoom() {
-      const aiNames = ['AI 토끼봇', 'AI 여우봇', 'AI 곰봇', 'AI 로열봇'];
-      const aiEmojis = ['🐰', '🦊', '🐻', '👑'];
-      const n = appState.members.filter(m => m.isAi).length;
-      const bot = {
-        id: 'ai_' + Date.now() + '_' + n,
-        name: aiNames[n % aiNames.length],
-        emoji: aiEmojis[n % aiEmojis.length],
-        isAi: true
-      };
-      upsertMember(bot);
-      refreshAllUI();
-      showToast(`${bot.emoji} ${bot.name}이(가) 방에 합류했습니다!`);
-    }
-
-    function renderRoomMembers() {
-      const grid = document.getElementById('roomMembersGrid');
-      const countEl = document.getElementById('loungeMemberCount');
-      if (countEl) countEl.textContent = `${appState.members.length}명`;
-      if (!grid) return;
-      grid.innerHTML = appState.members.map(m => `
-        <div class="flex items-center gap-2.5 p-2.5 rounded-2xl bg-slate-950/75 border border-white/10">
-          <div class="w-9 h-9 rounded-xl bg-amber-400/20 flex items-center justify-center text-xl">${m.emoji}</div>
-          <div class="min-w-0">
-            <div class="text-xs sm:text-sm font-bold text-white truncate">${m.name}</div>
-            <div class="text-[11px] ${m.isAi ? 'text-indigo-300' : 'text-emerald-300'}">${m.isAi ? 'AI 플레이어' : '참가 중'}</div>
+    function syncSelfMemberProfile() {
+      const ch = getCurrentChar();
+      document.getElementById('playerAvatarBadge').textContent = ch.emoji;
+      document.getElementById('roomBadge').textContent = `#${appState.roomCode}`;
+      const list = document.getElementById('partyMemberList');
+      list.innerHTML = `
+        <div class="flex items-center justify-between p-2 rounded-xl bg-slate-950/60 border border-sky-400/25">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">${ch.emoji}</span>
+            <div>
+              <div class="font-extrabold text-white">${ch.name} <span class="text-[10px] text-sky-300">(나)</span></div>
+              <div class="text-[11px] text-slate-400">준비 완료</div>
+            </div>
           </div>
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        </div>
+        <div class="flex items-center justify-between p-2 rounded-xl bg-slate-950/60 border border-rose-400/25">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🦊</span>
+            <div>
+              <div class="font-extrabold text-white">라이벌 AI</div>
+              <div class="text-[11px] text-slate-400">대전 중</div>
+            </div>
+          </div>
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+        </div>
+      `;
+    }
+
+    function joinOrCopyRoom() {
+      const input = document.getElementById('roomCodeInput');
+      const code = (input.value || 'ROYAL7').trim().toUpperCase().replace(/[^A-Z0-9]/g, '') || 'ROYAL7';
+      input.value = code;
+      appState.roomCode = code;
+      syncSelfMemberProfile();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).catch(() => {});
+      }
+      showToast(`방 코드 #${code} 동기화 및 복사 완료!`);
+    }
+
+    function renderChat() {
+      const box = document.getElementById('chatMessages');
+      box.innerHTML = appState.messages.map(m => `
+        <div class="p-2 rounded-xl bg-slate-950/60 border border-white/5">
+          <div class="font-bold text-sky-300">${m.emoji} ${m.sender}</div>
+          <div class="text-slate-200 mt-0.5 break-words">${m.text}</div>
         </div>
       `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const txt = input.value.trim();
+      if (!txt) return;
+      const ch = getCurrentChar();
+      appState.messages.push({ sender: ch.name, emoji: ch.emoji, text: txt });
+      input.value = '';
+      renderChat();
+
+      setTimeout(() => {
+        const replies = [
+          '이번 판은 내가 이길 것 같은데?! 😎',
+          '건설 업그레이드 타이밍 노려보세요!',
+          '오, 콤보 대박인데요?! 👏',
+          '한 판 더 가자구요!'
+        ];
+        appState.messages.push({
+          sender: '라이벌 AI',
+          emoji: '🦊',
+          text: replies[Math.floor(Math.random() * replies.length)]
+        });
+        renderChat();
+      }, 650);
+    }
+
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+      const tabs = ['marble', 'puzzle', 'racing', 'arcade', 'rummi'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        const panel = document.getElementById(`panel-${t}`);
+        if (btn) btn.classList.toggle('active', t === tabName);
+        if (panel) panel.classList.toggle('hidden', t !== tabName);
+      });
+
+      if (tabName === 'marble') {
+        ThreeWorld.onResize();
+      } else if (tabName === 'puzzle') {
+        resizeCanvasToWrap('puzzleCanvas');
+      } else if (tabName === 'racing') {
+        resizeCanvasToWrap('racingCanvas');
+      } else if (tabName === 'arcade') {
+        resizeCanvasToWrap('arcadeCanvas');
+      } else if (tabName === 'rummi') {
+        renderRummiUI();
+      }
+    }
+
+    function resizeCanvasToWrap(canvasId) {
+      const c = document.getElementById(canvasId);
+      if (!c) return;
+      const rect = c.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(280, Math.floor(rect.width || 600));
+      const h = Math.max(260, Math.floor(rect.height || 380));
+      c.width = w * dpr;
+      c.height = h * dpr;
     }
 
     function refreshAllUI() {
-      const sp = getSpecies();
-      const gear = getGear();
-      document.getElementById('topAvatarBadge').textContent = sp.emoji;
-      document.getElementById('topPlayerName').textContent = appState.nickname;
-      document.getElementById('topCoins').textContent = appState.coins.toLocaleString();
-      document.getElementById('roomCodeDisplay').textContent = appState.roomCode;
-      document.getElementById('chatRoomCodeLabel').textContent = appState.roomCode;
-      document.getElementById('loungeAvatar').textContent = sp.emoji;
-      document.getElementById('loungeNickname').textContent = appState.nickname;
-      document.getElementById('loungeStyleBadge').textContent = `${sp.name} • ${gear.label}`;
-      document.getElementById('loungeCoins').textContent = `${appState.coins.toLocaleString()}G`;
-      document.getElementById('loungeBestCombo').textContent = String(appState.bestCombo);
-      renderRoomMembers();
-      renderMarbleUI();
-    }
-
-    function copyInviteLink() {
-      const shareText = `[SKY PARTY ROYAL] 초대코드: ${appState.roomCode}`;
-      const ta = document.createElement('textarea');
-      ta.value = shareText;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (_) {}
-      document.body.removeChild(ta);
-      showToast(`초대코드 [${appState.roomCode}] 복사 완료!`);
-    }
-
-    function openJoinRoomPrompt() {
-      const modal = document.getElementById('joinRoomModal');
-      const input = document.getElementById('joinCodeInput');
-      if (input) input.value = '';
-      if (modal) modal.classList.remove('hidden');
-    }
-
-    function closeJoinRoomModal() {
-      const modal = document.getElementById('joinRoomModal');
-      if (modal) modal.classList.add('hidden');
-    }
-
-    function submitJoinRoomCode() {
-      const input = document.getElementById('joinCodeInput');
-      const code = (input?.value || '').trim().toUpperCase();
-      if (!code) {
-        showToast('방코드를 입력해 주세요.');
-        return;
-      }
-      connectRoomChannel(code);
-      closeJoinRoomModal();
-      showToast(`방코드 [${code}]에 연결되었습니다!`);
-    }
-
-    // 채팅
-    function appendChatLine(name, emoji, text, broadcast = true) {
-      const box = document.getElementById('chatLogBox');
-      if (!box) return;
-      const line = document.createElement('div');
-      line.className = 'flex items-start gap-1.5';
-      line.innerHTML = `<span class="shrink-0">${emoji}</span><span class="font-bold text-amber-200 shrink-0">${name}:</span><span class="text-slate-100 break-all">${text}</span>`;
-      box.appendChild(line);
-      box.scrollTop = box.scrollHeight;
-      if (broadcast) {
-        postRoomMessage({
-          type: 'CHAT',
-          senderName: name,
-          senderEmoji: emoji,
-          text
-        });
-      }
-    }
-
-    function handleChatSubmit(e) {
-      e.preventDefault();
-      const input = document.getElementById('chatInput');
-      const text = (input?.value || '').trim();
-      if (!text) return;
-      const sp = getSpecies();
-      appendChatLine(appState.nickname, sp.emoji, text, true);
-      input.value = '';
-    }
-
-    // 탭 전환
-    function switchTab(tabId) {
-      const sections = ['lounge', 'marble', 'puzzle', 'racing', 'arcade', 'rummikub', 'studio'];
-      sections.forEach(id => {
-        const sec = document.getElementById('section-' + id);
-        if (sec) sec.classList.toggle('hidden', id !== tabId);
-      });
-      document.querySelectorAll('.nav-pill').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tabId);
-      });
-      if (tabId === 'marble') {
-        ThreeWorld.resize();
-        renderMarbleUI();
-      } else if (tabId === 'puzzle') {
-        resizeCanvasToDisplay(document.getElementById('puzzleCanvas'), 320);
-      } else if (tabId === 'racing') {
-        resizeCanvasToDisplay(document.getElementById('racingCanvas'), 340);
-      } else if (tabId === 'arcade') {
-        resizeCanvasToDisplay(document.getElementById('arcadeCanvas'), 330);
-      } else if (tabId === 'studio') {
-        renderStudioUI();
-      }
-    }
-
-    function resizeCanvasToDisplay(canvas, fallbackH) {
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      const w = Math.max(280, Math.floor(rect.width || canvas.clientWidth || 640));
-      const h = Math.max(220, Math.floor(rect.height || canvas.clientHeight || fallbackH));
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-      }
-    }
-
-    // 입장 모달 & 캐릭터 스튜디오
-    function openGateModal() {
-      document.getElementById('gateNickInput').value = appState.nickname;
-      document.getElementById('gateRoomInput').value = appState.roomCode;
-      const grid = document.getElementById('gateCharGrid');
-      grid.innerHTML = SPECIES_LIST.map(s => `
-        <button type="button" onclick="selectGateSpecies('${s.id}')" class="p-2 rounded-xl border text-center text-xs font-bold ${appState.speciesId === s.id ? 'bg-amber-400/25 border-amber-300 text-amber-200' : 'bg-slate-900 border-slate-700 text-slate-300'}">
-          <div class="text-xl">${s.emoji}</div>
-          <div>${s.name}</div>
-        </button>
-      `).join('');
-      document.getElementById('gateModal').classList.remove('hidden');
-    }
-
-    function closeGateModal() {
-      document.getElementById('gateModal').classList.add('hidden');
-    }
-
-    function selectGateSpecies(id) {
-      appState.speciesId = id;
-      openGateModal();
-    }
-
-    function enterPartyFromGate() {
-      const nick = (document.getElementById('gateNickInput').value || '').trim();
-      const room = (document.getElementById('gateRoomInput').value || 'SKY777').trim().toUpperCase();
-      if (nick) appState.nickname = nick;
-      closeGateModal();
-      connectRoomChannel(room);
-      showToast(`${appState.nickname}님, [${appState.roomCode}] 방에 입장했습니다!`);
-    }
-
-    function quickGuestEnter() {
-      appState.nickname = '게스트_' + Math.floor(100 + Math.random() * 899);
-      closeGateModal();
-      connectRoomChannel(appState.roomCode);
-      showToast(`빠른 입장 완료: ${appState.nickname}`);
-    }
-
-    function renderStudioUI() {
-      const sp = getSpecies();
-      const gear = getGear();
-      document.getElementById('studioNickInput').value = appState.nickname;
-      document.getElementById('studioAvatar').textContent = sp.emoji;
-      document.getElementById('studioNamePreview').textContent = appState.nickname;
-      document.getElementById('studioDescPreview').textContent = `${sp.name} • ${gear.label}`;
-
-      document.getElementById('studioSpeciesList').innerHTML = SPECIES_LIST.map(s => `
-        <button type="button" onclick="appState.speciesId='${s.id}'; renderStudioUI();" class="p-2 rounded-xl border text-xs font-bold ${appState.speciesId === s.id ? 'bg-amber-400/25 border-amber-300 text-amber-200' : 'bg-slate-900 border-slate-700 text-slate-300'}">
-          ${s.emoji} ${s.name}
-        </button>
-      `).join('');
-
-      document.getElementById('studioGearList').innerHTML = GEAR_LIST.map(g => `
-        <button type="button" onclick="appState.gearId='${g.id}'; renderStudioUI();" class="p-2 rounded-xl border text-xs font-bold ${appState.gearId === g.id ? 'bg-pink-500/25 border-pink-300 text-pink-200' : 'bg-slate-900 border-slate-700 text-slate-300'}">
-          ✨ ${g.label}
-        </button>
-      `).join('');
-    }
-
-    function saveCharacterStudio() {
-      const v = (document.getElementById('studioNickInput').value || '').trim();
-      if (v) appState.nickname = v;
-      upsertMember(getSelfMemberPayload());
-      postRoomMessage({ type: 'SYNC_MEMBERS', member: getSelfMemberPayload() });
-      refreshAllUI();
-      renderStudioUI();
-      showToast('캐릭터 설정이 저장되었습니다!');
+      syncSelfMemberProfile();
+      renderChat();
+      renderMarbleHud();
     }
 
     // =========================================================================
-    // 모두의마블 3D + Three.js 보드
+    // 2. 모두의마블 3D (24칸 다이아몬드 보드 + 한 칸씩 점프 + 건물/건설 모달)
     // =========================================================================
     const MARBLE_TILES = [
-      { name: '출발지', type: 'start', price: 0, toll: 0, color: '#fbbf24' },
-      { name: '방콕', type: 'city', group: 'g1', price: 120, toll: 40, color: '#f87171' },
-      { name: '베이징', type: 'city', group: 'g1', price: 140, toll: 50, color: '#f87171' },
-      { name: '황금열쇠', type: 'chance', price: 0, toll: 0, color: '#facc15' },
-      { name: '타이베이', type: 'city', group: 'g1', price: 160, toll: 60, color: '#f87171' },
-      { name: '두바이', type: 'city', group: 'g2', price: 190, toll: 75, color: '#4ade80' },
-      { name: '시드니', type: 'city', group: 'g2', price: 210, toll: 85, color: '#4ade80' },
-      { name: '무인도', type: 'island', price: 0, toll: 0, color: '#94a3b8' },
-      { name: '퀘벡', type: 'city', group: 'g3', price: 240, toll: 100, color: '#60a5fa' },
-      { name: '하와이', type: 'city', group: 'g3', price: 260, toll: 115, color: '#60a5fa' },
-      { name: '상파울루', type: 'city', group: 'g3', price: 280, toll: 130, color: '#60a5fa' },
-      { name: '올림픽', type: 'olympic', price: 0, toll: 0, color: '#c084fc' },
-      { name: '프라하', type: 'city', group: 'g4', price: 320, toll: 150, color: '#f472b6' },
-      { name: '베를린', type: 'city', group: 'g4', price: 350, toll: 170, color: '#f472b6' },
-      { name: '모스크바', type: 'city', group: 'g4', price: 380, toll: 190, color: '#f472b6' },
-      { name: '서울', type: 'city', group: 'g5', price: 500, toll: 260, color: '#fb923c' }
+      { name: '출발지', type: 'start', price: 0, color: '#38bdf8' },
+      { name: '방콕', type: 'city', price: 120, color: '#f59e0b' },
+      { name: '보너스', type: 'bonus', price: 0, color: '#10b981' },
+      { name: '베이징', type: 'city', price: 160, color: '#f59e0b' },
+      { name: '타이베이', type: 'city', price: 180, color: '#f59e0b' },
+      { name: '황금열쇠', type: 'chance', price: 0, color: '#eab308' },
+      { name: '무인도', type: 'island', price: 0, color: '#64748b' },
+      { name: '마닐라', type: 'city', price: 220, color: '#3b82f6' },
+      { name: '자카르타', type: 'city', price: 240, color: '#3b82f6' },
+      { name: '도쿄', type: 'city', price: 280, color: '#3b82f6' },
+      { name: '상하이', type: 'city', price: 300, color: '#3b82f6' },
+      { name: '서울', type: 'city', price: 360, color: '#ef4444' },
+      { name: '세계여행', type: 'travel', price: 0, color: '#a855f7' },
+      { name: '카이로', type: 'city', price: 320, color: '#ec4899' },
+      { name: '아테네', type: 'city', price: 340, color: '#ec4899' },
+      { name: '로마', type: 'city', price: 380, color: '#ec4899' },
+      { name: '마드리드', type: 'city', price: 400, color: '#ec4899' },
+      { name: '황금열쇠', type: 'chance', price: 0, color: '#eab308' },
+      { name: '국세청', type: 'tax', price: 0, color: '#f43f5e' },
+      { name: '파리', type: 'city', price: 440, color: '#10b981' },
+      { name: '런던', type: 'city', price: 460, color: '#10b981' },
+      { name: '뉴욕', type: 'city', price: 520, color: '#10b981' },
+      { name: '시드니', type: 'city', price: 480, color: '#10b981' },
+      { name: '두바이', type: 'city', price: 560, color: '#f97316' }
     ];
 
     const marbleState = {
-      players: [],
-      turnIndex: 0,
-      hasRolled: false,
-      turnEnded: false,
-      busy: false,
-      turnToken: 0,
-      aiTimer: null,
-      logs: []
+      playerCash: 2500,
+      aiCash: 2500,
+      playerPos: 0,
+      aiPos: 0,
+      playerIslandTurns: 0,
+      aiIslandTurns: 0,
+      turn: 'player', // 'player' | 'ai' | 'busy'
+      rolledThisTurn: false,
+      lastDice: [0, 0],
+      owners: {}, // tileIdx -> 'player' | 'ai'
+      levels: {}, // tileIdx -> 1(땅), 2(빌라/빌딩), 3(호텔/랜드마크)
+      pendingBuildIdx: null
     };
 
-    function addMarbleLog(msg) {
-      marbleState.logs.unshift(msg);
-      if (marbleState.logs.length > 25) marbleState.logs.pop();
-      const box = document.getElementById('marbleLogBox');
-      if (box) {
-        box.innerHTML = marbleState.logs.map(l => `<div>• ${l}</div>`).join('');
-      }
-    }
+    const ThreeWorld = (() => {
+      let scene, camera, renderer, boardGroup, playerMesh, aiMesh;
+      const tilePositions = [];
+      const buildingMeshes = {};
+      const particles = [];
+      let camRadius = 19;
+      let camAngle = Math.PI / 4;
+      let camHeight = 14.5;
+      let isDragging = false;
+      let prevPointer = { x: 0, y: 0 };
 
-    function showMarbleImpact(title, sub, isDanger = false) {
-      const banner = document.getElementById('marbleImpactBanner');
-      const titleEl = document.getElementById('marbleImpactTitle');
-      const subEl = document.getElementById('marbleImpactSub');
-      if (!banner || !titleEl || !subEl) return;
-      titleEl.textContent = title;
-      titleEl.className = `text-xl sm:text-3xl font-black drop-shadow ${isDanger ? 'text-rose-400' : 'text-amber-300'}`;
-      subEl.textContent = sub;
-      banner.classList.remove('hidden');
-      clearTimeout(banner._t);
-      banner._t = setTimeout(() => banner.classList.add('hidden'), 1500);
-    }
-
-    function syncMarblePlayersFromRoomMembers() {
-      const base = appState.members.length ? appState.members : [getSelfMemberPayload()];
-      const ordered = [...base].sort((a, b) => (a.id === appState.playerId ? -1 : b.id === appState.playerId ? 1 : 0)).slice(0, 4);
-      const colors = ['#facc15', '#38bdf8', '#f472b6', '#4ade80'];
-      marbleState.players = ordered.map((m, idx) => {
-        const prev = marbleState.players.find(p => p.id === m.id);
-        return prev ? { ...prev, name: m.name, emoji: m.emoji, isAi: !!m.isAi } : {
-          id: m.id,
-          name: m.name,
-          emoji: m.emoji,
-          isAi: !!m.isAi,
-          pos: 0,
-          cash: 1500,
-          props: [],
-          color: colors[idx % colors.length],
-          bankrupt: false
-        };
-      });
-      if (marbleState.turnIndex >= marbleState.players.length) marbleState.turnIndex = 0;
-      ThreeWorld.rebuildTokens();
-      renderMarbleUI();
-    }
-
-    function renderMarbleUI() {
-      const players = marbleState.players;
-      const cur = players[marbleState.turnIndex];
-      const myTurn = cur && cur.id === appState.playerId && !cur.isAi && !cur.bankrupt;
-
-      for (let i = 0; i < 4; i++) {
-        const hud = document.getElementById('mHud' + i);
-        if (!hud) continue;
-        const p = players[i];
-        if (!p) {
-          hud.innerHTML = `<div class="text-slate-500">빈 슬롯 ${i + 1}P</div>`;
-          continue;
-        }
-        const activeRing = i === marbleState.turnIndex ? 'border-amber-300 bg-amber-500/15' : 'border-white/15';
-        hud.className = `w-36 sm:w-48 rounded-xl bg-slate-950/85 border ${activeRing} px-2.5 py-1.5 text-[11px] sm:text-xs`;
-        hud.innerHTML = `
-          <div class="flex items-center justify-between font-bold">
-            <span class="truncate">${p.emoji} ${p.name}</span>
-            <span class="text-amber-300">${p.cash}만</span>
-          </div>
-          <div class="text-[10px] text-slate-400">보유 ${p.props.length}도시 ${p.bankrupt ? '• 파산' : ''}</div>
-        `;
-      }
-
-      const rollBtn = document.getElementById('btnMarbleRoll');
-      const buyBtn = document.getElementById('btnMarbleBuy');
-      const endBtn = document.getElementById('btnMarbleEndTurn');
-      const statusEl = document.getElementById('marbleStatusText');
-      const tileInfoEl = document.getElementById('marbleCurrentTileInfo');
-
-      if (cur) {
-        const tile = MARBLE_TILES[cur.pos] || MARBLE_TILES[0];
-        if (tileInfoEl) tileInfoEl.textContent = `${tile.name} (매입 ${tile.price}만 / 통행료 ${tile.toll}만)`;
-        if (statusEl) {
-          statusEl.textContent = myTurn
-            ? `당신의 차례입니다! (${cur.name})`
-            : `${cur.emoji} ${cur.name} 님의 턴 진행 중...`;
+      function computeTileCoords() {
+        tilePositions.length = 0;
+        // 24칸 -> 한 변당 6칸 (코너 포함 7포인트 중 6칸 배치)
+        const perSide = 6;
+        const span = 8.4;
+        for (let i = 0; i < MARBLE_TILES.length; i++) {
+          const side = Math.floor(i / perSide);
+          const step = i % perSide;
+          const t = step / perSide;
+          let x = 0, z = 0;
+          if (side === 0) {
+            // 앞쪽 -> 오른쪽
+            x = -span + t * span * 2;
+            z = span;
+          } else if (side === 1) {
+            // 오른쪽 -> 뒤쪽
+            x = span;
+            z = span - t * span * 2;
+          } else if (side === 2) {
+            // 뒤쪽 -> 왼쪽
+            x = span - t * span * 2;
+            z = -span;
+          } else {
+            // 왼쪽 -> 앞쪽
+            x = -span;
+            z = -span + t * span * 2;
+          }
+          tilePositions.push({ x, y: 0.45, z });
         }
       }
 
-      let canBuy = false;
-      if (cur && myTurn && !marbleState.busy && marbleState.hasRolled && !marbleState.turnEnded) {
-        const tile = MARBLE_TILES[cur.pos];
-        const ownerIdx = players.findIndex(pl => pl.props.includes(cur.pos));
-        if (tile && tile.type === 'city' && (ownerIdx === -1 || ownerIdx === marbleState.turnIndex) && cur.cash >= tile.price) {
-          canBuy = true;
+      function makeTileLabelTexture(tile) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, 256, 256);
+
+        ctx.fillStyle = tile.color || '#38bdf8';
+        ctx.fillRect(0, 0, 256, 56);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '900 34px Pretendard, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(tile.name, 128, 125);
+
+        ctx.fillStyle = tile.type === 'city' ? '#334155' : '#0284c7';
+        ctx.font = '800 26px Pretendard, sans-serif';
+        ctx.fillText(tile.type === 'city' ? `${tile.price}만` : tile.type.toUpperCase(), 128, 182);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      function makeCenterBannerTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        const grad = ctx.createRadialGradient(256, 256, 30, 256, 256, 250);
+        grad.addColorStop(0, '#0ea5e9');
+        grad.addColorStop(0.65, '#1e3a8a');
+        grad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.arc(256, 256, 195, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '900 44px Pretendard, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('SKY MARBLE', 256, 240);
+
+        ctx.fillStyle = '#bae6fd';
+        ctx.font = '800 24px Pretendard, sans-serif';
+        ctx.fillText('ROYAL DIAMOND EDITION', 256, 286);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        return tex;
+      }
+
+      function makePawnTexture(emoji, bgColor) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 128;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = bgColor;
+        ctx.beginPath();
+        ctx.arc(64, 64, 58, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = '68px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(emoji, 64, 68);
+        return new THREE.CanvasTexture(canvas);
+      }
+
+      function init() {
+        const wrap = document.getElementById('threeCanvasWrap');
+        if (!wrap || typeof THREE === 'undefined') return;
+
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color('#090d16');
+
+        const w = wrap.clientWidth || 640;
+        const h = wrap.clientHeight || 400;
+        camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 120);
+        updateCameraPosition();
+
+        renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(w, h);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        wrap.innerHTML = '';
+        wrap.appendChild(renderer.domElement);
+
+        const ambient = new THREE.AmbientLight(0xffffff, 0.85);
+        scene.add(ambient);
+
+        const dirLight = new THREE.DirectionalLight(0xfff7ed, 1.1);
+        dirLight.position.set(12, 22, 14);
+        scene.add(dirLight);
+
+        const rimLight = new THREE.PointLight(0x38bdf8, 0.8, 40);
+        rimLight.position.set(-10, 8, -10);
+        scene.add(rimLight);
+
+        boardGroup = new THREE.Group();
+        scene.add(boardGroup);
+
+        // 베이스 판
+        const baseGeo = new THREE.BoxGeometry(20.6, 0.7, 20.6);
+        const baseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.2 });
+        const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+        baseMesh.position.y = -0.2;
+        boardGroup.add(baseMesh);
+
+        // 중앙 엠블럼 디스크
+        const centerGeo = new THREE.CylinderGeometry(6.1, 6.1, 0.25, 48);
+        const centerMat = new THREE.MeshStandardMaterial({ map: makeCenterBannerTexture(), roughness: 0.35 });
+        const centerMesh = new THREE.Mesh(centerGeo, centerMat);
+        centerMesh.position.y = 0.2;
+        boardGroup.add(centerMesh);
+
+        computeTileCoords();
+
+        // 24개 타일 생성
+        MARBLE_TILES.forEach((tile, idx) => {
+          const pos = tilePositions[idx];
+          const tileGeo = new THREE.BoxGeometry(2.35, 0.42, 2.35);
+          const topMat = new THREE.MeshStandardMaterial({ map: makeTileLabelTexture(tile), roughness: 0.4 });
+          const sideMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.5 });
+          const tileMesh = new THREE.Mesh(tileGeo, [sideMat, sideMat, topMat, sideMat, sideMat, sideMat]);
+          tileMesh.position.set(pos.x, 0.26, pos.z);
+          boardGroup.add(tileMesh);
+        });
+
+        // 플레이어 & AI 말 생성
+        playerMesh = createPawnMesh(getCurrentChar().emoji, '#38bdf8');
+        aiMesh = createPawnMesh('🦊', '#fb7185');
+        boardGroup.add(playerMesh);
+        boardGroup.add(aiMesh);
+        syncPiecesImmediate();
+
+        // 드래그 카메라 회전
+        renderer.domElement.addEventListener('pointerdown', e => {
+          isDragging = true;
+          prevPointer = { x: e.clientX, y: e.clientY };
+        });
+        window.addEventListener('pointermove', e => {
+          if (!isDragging) return;
+          const dx = e.clientX - prevPointer.x;
+          const dy = e.clientY - prevPointer.y;
+          prevPointer = { x: e.clientX, y: e.clientY };
+          camAngle -= dx * 0.008;
+          camHeight = Math.max(7, Math.min(24, camHeight + dy * 0.06));
+          updateCameraPosition();
+        });
+        window.addEventListener('pointerup', () => {
+          isDragging = false;
+        });
+        window.addEventListener('resize', onResize);
+
+        animate();
+      }
+
+      function createPawnMesh(emoji, colorHex) {
+        const g = new THREE.Group();
+        const bodyGeo = new THREE.CylinderGeometry(0.45, 0.62, 1.1, 24);
+        const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.3, metalness: 0.15 });
+        const body = new THREE.Mesh(bodyGeo, bodyMat);
+        body.position.y = 0.55;
+        g.add(body);
+
+        const headGeo = new THREE.SphereGeometry(0.55, 24, 24);
+        const headMat = new THREE.MeshStandardMaterial({ map: makePawnTexture(emoji, '#ffffff'), roughness: 0.35 });
+        const head = new THREE.Mesh(headGeo, headMat);
+        head.position.y = 1.45;
+        head.rotation.y = -Math.PI / 2;
+        g.add(head);
+
+        return g;
+      }
+
+      function updatePieceEmojis() {
+        if (!playerMesh) return;
+        const ch = getCurrentChar();
+        const head = playerMesh.children[1];
+        if (head && head.material) {
+          head.material.map = makePawnTexture(ch.emoji, '#ffffff');
+          head.material.needsUpdate = true;
         }
       }
 
-      if (rollBtn) rollBtn.disabled = !(myTurn && !marbleState.busy && !marbleState.hasRolled);
-      if (buyBtn) buyBtn.disabled = !canBuy;
-      if (endBtn) endBtn.disabled = !(myTurn && !marbleState.busy && marbleState.hasRolled && !marbleState.turnEnded);
+      function updateCameraPosition() {
+        if (!camera) return;
+        camera.position.set(
+          Math.cos(camAngle) * camRadius,
+          camHeight,
+          Math.sin(camAngle) * camRadius
+        );
+        camera.lookAt(0, 0.5, 0);
+      }
+
+      function zoom(delta) {
+        camRadius = Math.max(10, Math.min(30, camRadius + delta));
+        updateCameraPosition();
+      }
+
+      function resetCamera() {
+        camRadius = 19;
+        camAngle = Math.PI / 4;
+        camHeight = 14.5;
+        updateCameraPosition();
+      }
+
+      function onResize() {
+        const wrap = document.getElementById('threeCanvasWrap');
+        if (!wrap || !renderer || !camera) return;
+        const w = wrap.clientWidth || 640;
+        const h = wrap.clientHeight || 400;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+
+      function syncPiecesImmediate() {
+        const pPos = tilePositions[marbleState.playerPos] || tilePositions[0];
+        const aPos = tilePositions[marbleState.aiPos] || tilePositions[0];
+        if (playerMesh) playerMesh.position.set(pPos.x - 0.35, 0.46, pPos.z - 0.35);
+        if (aiMesh) aiMesh.position.set(aPos.x + 0.35, 0.46, aPos.z + 0.35);
+      }
+
+      function hopPawnToTile(who, tileIdx, durationMs = 190) {
+        return new Promise(resolve => {
+          const mesh = who === 'player' ? playerMesh : aiMesh;
+          const target = tilePositions[tileIdx] || tilePositions[0];
+          const offset = who === 'player' ? -0.35 : 0.35;
+          if (!mesh) return resolve();
+
+          const startX = mesh.position.x;
+          const startZ = mesh.position.z;
+          const endX = target.x + offset;
+          const endZ = target.z + offset;
+          const startTime = performance.now();
+
+          function step(now) {
+            const t = Math.min(1, (now - startTime) / durationMs);
+            const arc = Math.sin(t * Math.PI) * 1.45;
+            mesh.position.x = startX + (endX - startX) * t;
+            mesh.position.z = startZ + (endZ - startZ) * t;
+            mesh.position.y = 0.46 + arc;
+            if (t < 1) {
+              requestAnimationFrame(step);
+            } else {
+              mesh.position.y = 0.46;
+              resolve();
+            }
+          }
+          requestAnimationFrame(step);
+        });
+      }
+
+      function rebuildBuildingMesh(tileIdx) {
+        if (!boardGroup) return;
+        if (buildingMeshes[tileIdx]) {
+          boardGroup.remove(buildingMeshes[tileIdx]);
+          delete buildingMeshes[tileIdx];
+        }
+        const lv = marbleState.levels[tileIdx] || 0;
+        const owner = marbleState.owners[tileIdx];
+        if (!owner || lv <= 0) return;
+
+        const pos = tilePositions[tileIdx];
+        const group = new THREE.Group();
+        const ownerColor = owner === 'player' ? 0x38bdf8 : 0xf43f5e;
+
+        const h = lv === 1 ? 0.8 : lv === 2 ? 1.55 : 2.35;
+        const w = lv === 3 ? 1.15 : 0.9;
+        const geo = new THREE.BoxGeometry(w, h, w);
+        const mat = new THREE.MeshStandardMaterial({ color: ownerColor, roughness: 0.3, metalness: 0.2 });
+        const bMesh = new THREE.Mesh(geo, mat);
+        bMesh.position.set(0, h / 2, 0);
+        group.add(bMesh);
+
+        if (lv >= 2) {
+          const roofGeo = new THREE.ConeGeometry(w * 0.78, 0.65, 4);
+          const roofMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.35 });
+          const roof = new THREE.Mesh(roofGeo, roofMat);
+          roof.position.set(0, h + 0.32, 0);
+          roof.rotation.y = Math.PI / 4;
+          group.add(roof);
+        }
+
+        group.position.set(pos.x, 0.46, pos.z);
+        boardGroup.add(group);
+        buildingMeshes[tileIdx] = group;
+      }
+
+      function spawnBurst(tileIdx, colorHex = 0xfbbf24) {
+        if (!boardGroup) return;
+        const pos = tilePositions[tileIdx] || { x: 0, y: 0.5, z: 0 };
+        for (let i = 0; i < 14; i++) {
+          const geo = new THREE.SphereGeometry(0.14, 8, 8);
+          const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+          const p = new THREE.Mesh(geo, mat);
+          p.position.set(pos.x, 1.0, pos.z);
+          const angle = (Math.PI * 2 * i) / 14;
+          const speed = 0.05 + Math.random() * 0.08;
+          p.userData = {
+            vx: Math.cos(angle) * speed,
+            vy: 0.08 + Math.random() * 0.08,
+            vz: Math.sin(angle) * speed,
+            life: 32
+          };
+          boardGroup.add(p);
+          particles.push(p);
+        }
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.position.x += p.userData.vx;
+          p.position.y += p.userData.vy;
+          p.position.z += p.userData.vz;
+          p.userData.vy -= 0.004;
+          p.userData.life -= 1;
+          if (p.userData.life <= 0) {
+            boardGroup.remove(p);
+            particles.splice(i, 1);
+          }
+        }
+        if (renderer && scene && camera) {
+          renderer.render(scene, camera);
+        }
+      }
+
+      return {
+        init,
+        onResize,
+        zoom,
+        resetCamera,
+        updatePieceEmojis,
+        syncPiecesImmediate,
+        hopPawnToTile,
+        rebuildBuildingMesh,
+        spawnBurst
+      };
+    })();
+
+    function zoomMarbleCamera(d) { ThreeWorld.zoom(d); }
+    function resetMarbleCamera() { ThreeWorld.resetCamera(); }
+
+    function addMarbleFloatingBadge(text, colorClass = 'text-amber-300') {
+      const layer = document.getElementById('marbleFxLayer');
+      if (!layer) return;
+      const badge = document.createElement('div');
+      badge.className = `floating-badge px-3.5 py-1.5 rounded-full bg-slate-950/90 border border-white/20 font-black text-sm shadow-xl ${colorClass}`;
+      badge.textContent = text;
+      layer.appendChild(badge);
+      setTimeout(() => badge.remove(), 980);
     }
 
-    function handleMarbleRoll() {
-      const cur = marbleState.players[marbleState.turnIndex];
-      if (!cur || marbleState.busy || marbleState.hasRolled) return;
-      marbleState.busy = true;
-      marbleState.hasRolled = true;
-      renderMarbleUI();
+    function setMarbleLog(msg) {
+      document.getElementById('marbleLog').textContent = msg;
+    }
+
+    function renderMarbleHud() {
+      document.getElementById('marblePlayerCash').textContent = `${marbleState.playerCash.toLocaleString()}만`;
+      document.getElementById('marbleAiCash').textContent = `${marbleState.aiCash.toLocaleString()}만`;
+      const pTile = MARBLE_TILES[marbleState.playerPos];
+      const aTile = MARBLE_TILES[marbleState.aiPos];
+      document.getElementById('marblePlayerSub').textContent = `위치: ${pTile.name} (${marbleState.playerPos + 1}번)`;
+      document.getElementById('marbleAiSub').textContent = `위치: ${aTile.name} (${marbleState.aiPos + 1}번)`;
+      document.getElementById('marbleDiceBadge').textContent = `${marbleState.lastDice[0]}+${marbleState.lastDice[1]}`;
+
+      const ownedCount = Object.keys(marbleState.owners).length;
+      document.getElementById('marbleCityCount').textContent = `${ownedCount} / 18`;
+      document.getElementById('marbleCurrentTileText').textContent = `${pTile.name} (${pTile.type === 'city' ? `${pTile.price}만` : '특수'})`;
+
+      const canRoll = marbleState.turn === 'player' && !marbleState.rolledThisTurn;
+      document.getElementById('btnMarbleRoll').disabled = !canRoll;
+
+      const owner = marbleState.owners[marbleState.playerPos];
+      const lv = marbleState.levels[marbleState.playerPos] || 0;
+      const canBuyOrBuild =
+        marbleState.turn === 'player' &&
+        marbleState.rolledThisTurn &&
+        pTile.type === 'city' &&
+        (!owner || (owner === 'player' && lv < 3));
+
+      document.getElementById('btnMarbleBuy').disabled = !canBuyOrBuild;
+      document.getElementById('btnMarbleEndTurn').disabled = !(marbleState.turn === 'player' && marbleState.rolledThisTurn);
+    }
+
+    async function handleMarbleRoll() {
+      if (marbleState.turn !== 'player' || marbleState.rolledThisTurn) return;
+
+      if (marbleState.playerIslandTurns > 0) {
+        marbleState.playerIslandTurns -= 1;
+        marbleState.rolledThisTurn = true;
+        setMarbleLog(`🏝️ 무인도 탈출 대기 중 (${marbleState.playerIslandTurns}턴 남음). 턴 종료를 누르세요.`);
+        renderMarbleHud();
+        return;
+      }
+
+      marbleState.turn = 'busy';
+      renderMarbleHud();
 
       const d1 = Math.floor(Math.random() * 6) + 1;
       const d2 = Math.floor(Math.random() * 6) + 1;
-      const steps = d1 + d2;
-      addMarbleLog(`${cur.emoji} ${cur.name} 주사위 [${d1} + ${d2} = ${steps}]!`);
+      const total = d1 + d2;
+      marbleState.lastDice = [d1, d2];
+      setMarbleLog(`🎲 주사위 ${d1} + ${d2} = ${total}! 한 칸씩 이동합니다...`);
 
-      ThreeWorld.animateMove(marbleState.turnIndex, steps, () => {
-        resolveMarbleArrival(marbleState.turnIndex);
-      });
+      for (let s = 0; s < total; s++) {
+        const prev = marbleState.playerPos;
+        const next = (prev + 1) % MARBLE_TILES.length;
+        if (next === 0) {
+          marbleState.playerCash += 300;
+          addMarbleFloatingBadge('출발지 통과 +300만!', 'text-emerald-300');
+          ThreeWorld.spawnBurst(0, 0x34d399);
+        }
+        marbleState.playerPos = next;
+        await ThreeWorld.hopPawnToTile('player', next, 175);
+      }
+
+      marbleState.turn = 'player';
+      marbleState.rolledThisTurn = true;
+      await resolveLandingTile('player', marbleState.playerPos);
+      renderMarbleHud();
     }
 
-    function resolveMarbleArrival(pIdx) {
-      const p = marbleState.players[pIdx];
-      if (!p) return;
-      const tile = MARBLE_TILES[p.pos];
+    async function resolveLandingTile(who, idx) {
+      const tile = MARBLE_TILES[idx];
+      const isPlayer = who === 'player';
+
+      if (tile.type === 'bonus') {
+        if (isPlayer) marbleState.playerCash += 200;
+        else marbleState.aiCash += 200;
+        addMarbleFloatingBadge(`${isPlayer ? '내 팀' : 'AI'} 보너스 +200만!`, 'text-emerald-300');
+        setMarbleLog(`🎁 ${tile.name} 칸! +200만 획득!`);
+        return;
+      }
+
+      if (tile.type === 'tax') {
+        if (isPlayer) marbleState.playerCash = Math.max(0, marbleState.playerCash - 150);
+        else marbleState.aiCash = Math.max(0, marbleState.aiCash - 150);
+        addMarbleFloatingBadge(`${isPlayer ? '내 팀' : 'AI'} 세금 -150만`, 'text-rose-300');
+        setMarbleLog(`💸 ${tile.name} 칸! 150만 지불!`);
+        return;
+      }
+
+      if (tile.type === 'island') {
+        if (isPlayer) marbleState.playerIslandTurns = 1;
+        else marbleState.aiIslandTurns = 1;
+        setMarbleLog(`🏝️ ${isPlayer ? '내 팀' : 'AI'}이 무인도에 도착했습니다!`);
+        return;
+      }
+
+      if (tile.type === 'travel') {
+        const dest = (idx + 6) % MARBLE_TILES.length;
+        setMarbleLog(`✈️ 세계여행 발동! ${MARBLE_TILES[dest].name}(으)로 이동합니다.`);
+        if (isPlayer) marbleState.playerPos = dest;
+        else marbleState.aiPos = dest;
+        await ThreeWorld.hopPawnToTile(who, dest, 220);
+        return;
+      }
+
+      if (tile.type === 'chance') {
+        const delta = Math.random() > 0.45 ? 250 : -150;
+        if (isPlayer) marbleState.playerCash = Math.max(0, marbleState.playerCash + delta);
+        else marbleState.aiCash = Math.max(0, marbleState.aiCash + delta);
+        addMarbleFloatingBadge(`황금열쇠 ${delta > 0 ? `+${delta}만` : `${delta}만`}`, delta > 0 ? 'text-amber-300' : 'text-rose-300');
+        setMarbleLog(`🗝️ 황금열쇠! ${delta > 0 ? `+${delta}만 획득` : `${Math.abs(delta)}만 지출`}`);
+        return;
+      }
 
       if (tile.type === 'city') {
-        const ownerIdx = marbleState.players.findIndex(pl => pl.props.includes(p.pos));
-        if (ownerIdx !== -1 && ownerIdx !== pIdx) {
-          const owner = marbleState.players[ownerIdx];
-          const toll = tile.toll * (owner.props.length >= 3 ? 2 : 1);
-          p.cash -= toll;
-          owner.cash += toll;
-          addMarbleLog(`💸 ${p.name}가 ${owner.name}의 [${tile.name}]에 도착해 통행료 ${toll}만 지급!`);
-          showMarbleImpact(`-${toll}만 통행료!`, `${owner.name}의 ${tile.name} 도착`, true);
-          if (p.cash < 0) {
-            p.bankrupt = true;
-            addMarbleLog(`💥 ${p.name} 파산!`);
+        const owner = marbleState.owners[idx];
+        const lv = marbleState.levels[idx] || 0;
+        if (!owner) {
+          setMarbleLog(`🏙️ ${tile.name} (매입가 ${tile.price}만) — [매입/건설] 버튼으로 구매하거나 [턴 종료]를 누르세요.`);
+        } else if (owner !== who) {
+          const toll = Math.round(tile.price * (0.45 + lv * 0.45));
+          if (isPlayer) {
+            marbleState.playerCash = Math.max(0, marbleState.playerCash - toll);
+            marbleState.aiCash += toll;
+            addMarbleFloatingBadge(`통행료 -${toll}만`, 'text-rose-300');
+          } else {
+            marbleState.aiCash = Math.max(0, marbleState.aiCash - toll);
+            marbleState.playerCash += toll;
+            addMarbleFloatingBadge(`통행료 수입 +${toll}만!`, 'text-emerald-300');
           }
+          setMarbleLog(`💰 ${tile.name} 통행료 ${toll}만 정산!`);
+        } else if (lv < 3) {
+          setMarbleLog(`🏗️ 내 소유 ${tile.name} (Lv.${lv}) — [매입/건설]로 업그레이드 가능!`);
         }
-      } else if (tile.type === 'chance') {
-        const bonus = 150;
-        p.cash += bonus;
-        addMarbleLog(`🎁 ${p.name} 황금열쇠 당첨! +${bonus}만 획득`);
-        showMarbleImpact(`+${bonus}만 보너스!`, '황금열쇠 행운 카드');
       }
-
-      marbleState.busy = false;
-      renderMarbleUI();
-
-      if (p.isAi || p.bankrupt) {
-        const myToken = marbleState.turnToken;
-        clearTimeout(marbleState.aiTimer);
-        marbleState.aiTimer = setTimeout(() => {
-          if (marbleState.turnToken !== myToken) return;
-          if (!p.bankrupt && tile.type === 'city') {
-            const ownerIdx = marbleState.players.findIndex(pl => pl.props.includes(p.pos));
-            if ((ownerIdx === -1 || ownerIdx === pIdx) && p.cash >= tile.price) {
-              buyCityForPlayer(pIdx, p.pos);
-            }
-          }
-          marbleState.aiTimer = setTimeout(() => {
-            if (marbleState.turnToken !== myToken) return;
-            advanceMarbleTurn();
-          }, 1100);
-        }, 900);
-      }
-    }
-
-    function buyCityForPlayer(pIdx, tileIdx) {
-      const p = marbleState.players[pIdx];
-      const tile = MARBLE_TILES[tileIdx];
-      if (!p || !tile || p.cash < tile.price) return;
-      p.cash -= tile.price;
-      if (!p.props.includes(tileIdx)) p.props.push(tileIdx);
-      addMarbleLog(`🏗️ ${p.emoji} ${p.name}이(가) [${tile.name}] 매입 (${tile.price}만)!`);
-      showMarbleImpact(`${tile.name} 건설 완료!`, `${p.name} 소유`);
-      ThreeWorld.rebuildBuildings();
-      renderMarbleUI();
     }
 
     function handleMarbleBuyOrBuild() {
-      const cur = marbleState.players[marbleState.turnIndex];
-      if (!cur || marbleState.busy) return;
-      buyCityForPlayer(marbleState.turnIndex, cur.pos);
+      if (marbleState.turn !== 'player') return;
+      const idx = marbleState.playerPos;
+      const tile = MARBLE_TILES[idx];
+      if (!tile || tile.type !== 'city') return;
+
+      const owner = marbleState.owners[idx];
+      const curLv = marbleState.levels[idx] || 0;
+      if (owner && owner !== 'player') return;
+      if (owner === 'player' && curLv >= 3) return;
+
+      marbleState.pendingBuildIdx = idx;
+      document.getElementById('buildModalTitle').textContent = `${tile.name} (현재 Lv.${curLv})`;
+
+      const stages = [
+        { lv: 1, label: '땅 매입 / 기본', cost: owner ? 0 : tile.price },
+        { lv: 2, label: '빌라·빌딩 건설', cost: Math.round(tile.price * 0.65) },
+        { lv: 3, label: '호텔·랜드마크 완성', cost: Math.round(tile.price * 0.95) }
+      ].filter(st => st.lv > curLv);
+
+      const listEl = document.getElementById('buildOptionsList');
+      listEl.innerHTML = stages.map((st, i) => `
+        <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/70 border border-white/10 cursor-pointer">
+          <div class="flex items-center gap-2">
+            <input type="checkbox" class="build-stage-cb accent-amber-400 w-4 h-4" data-lv="${st.lv}" data-cost="${st.cost}" ${i === 0 ? 'checked' : ''} onchange="recalcMarbleBuildModal(${tile.price})" />
+            <span class="font-bold text-white">${st.label}</span>
+          </div>
+          <span class="font-extrabold text-amber-300">+${st.cost}만</span>
+        </label>
+      `).join('');
+
+      recalcMarbleBuildModal(tile.price);
+      document.getElementById('marbleBuildModal').classList.remove('hidden');
     }
 
-    function handleMarbleManualEndTurn() {
-      if (marbleState.busy) return;
-      marbleState.turnEnded = true;
-      advanceMarbleTurn();
+    function recalcMarbleBuildModal(basePrice) {
+      const cbs = [...document.querySelectorAll('.build-stage-cb')];
+      let total = 0;
+      let maxLv = marbleState.levels[marbleState.pendingBuildIdx] || 0;
+      cbs.forEach(cb => {
+        if (cb.checked) {
+          total += Number(cb.dataset.cost || 0);
+          maxLv = Math.max(maxLv, Number(cb.dataset.lv || maxLv));
+        }
+      });
+      const toll = Math.round(basePrice * (0.45 + maxLv * 0.45));
+      document.getElementById('buildTotalCostText').textContent = `${total.toLocaleString()}만`;
+      document.getElementById('buildExpectedTollText').textContent = `${toll.toLocaleString()}만`;
+      document.getElementById('confirmMarbleBuildBtn').disabled = total <= 0 || marbleState.playerCash < total;
     }
 
-    function advanceMarbleTurn() {
-      const count = marbleState.players.length;
-      if (!count) return;
-      marbleState.turnToken += 1;
-      clearTimeout(marbleState.aiTimer);
-      marbleState.hasRolled = false;
-      marbleState.turnEnded = false;
-      marbleState.busy = false;
+    function closeMarbleBuildModal() {
+      document.getElementById('marbleBuildModal').classList.add('hidden');
+      marbleState.pendingBuildIdx = null;
+    }
 
-      let next = (marbleState.turnIndex + 1) % count;
-      let guard = 0;
-      while (marbleState.players[next].bankrupt && guard < count) {
-        next = (next + 1) % count;
-        guard++;
+    function confirmMarbleBuildSelection() {
+      const idx = marbleState.pendingBuildIdx;
+      if (idx === null) return;
+      const tile = MARBLE_TILES[idx];
+      const cbs = [...document.querySelectorAll('.build-stage-cb:checked')];
+      let total = 0;
+      let maxLv = marbleState.levels[idx] || 0;
+      cbs.forEach(cb => {
+        total += Number(cb.dataset.cost || 0);
+        maxLv = Math.max(maxLv, Number(cb.dataset.lv || maxLv));
+      });
+
+      if (total <= 0 || marbleState.playerCash < total) return;
+      marbleState.playerCash -= total;
+      marbleState.owners[idx] = 'player';
+      marbleState.levels[idx] = maxLv;
+
+      ThreeWorld.rebuildBuildingMesh(idx);
+      ThreeWorld.spawnBurst(idx, 0x38bdf8);
+      addMarbleFloatingBadge(`${tile.name} Lv.${maxLv} 완성!`, 'text-sky-300');
+      setMarbleLog(`🏗️ ${tile.name} Lv.${maxLv} 건설 완료! (-${total}만)`);
+      closeMarbleBuildModal();
+      renderMarbleHud();
+    }
+
+    async function handleMarbleManualEndTurn() {
+      if (marbleState.turn !== 'player' || !marbleState.rolledThisTurn) return;
+      marbleState.turn = 'ai';
+      marbleState.rolledThisTurn = false;
+      renderMarbleHud();
+
+      await new Promise(r => setTimeout(r, 450));
+
+      if (marbleState.aiIslandTurns > 0) {
+        marbleState.aiIslandTurns -= 1;
+        setMarbleLog(`🦊 AI가 무인도에서 대기 중입니다.`);
+        marbleState.turn = 'player';
+        renderMarbleHud();
+        return;
       }
-      marbleState.turnIndex = next;
-      renderMarbleUI();
-      maybeRunAiMarbleTurn();
-    }
 
-    function maybeRunAiMarbleTurn() {
-      const cur = marbleState.players[marbleState.turnIndex];
-      if (!cur || !cur.isAi || cur.bankrupt) return;
-      const myToken = marbleState.turnToken;
-      clearTimeout(marbleState.aiTimer);
-      marbleState.aiTimer = setTimeout(() => {
-        if (marbleState.turnToken !== myToken || marbleState.busy) return;
-        handleMarbleRoll();
-      }, 1100);
-    }
+      const d1 = Math.floor(Math.random() * 6) + 1;
+      const d2 = Math.floor(Math.random() * 6) + 1;
+      const total = d1 + d2;
+      marbleState.lastDice = [d1, d2];
+      setMarbleLog(`🦊 라이벌 AI 주사위 ${d1} + ${d2} = ${total}!`);
 
-    function adjustMarbleZoom(delta) {
-      ThreeWorld.zoom = Math.max(8, Math.min(24, ThreeWorld.zoom + delta));
-      ThreeWorld.updateCamera();
-    }
-
-    function resetMarbleCamera() {
-      ThreeWorld.zoom = 15.5;
-      ThreeWorld.angle = Math.PI / 4;
-      ThreeWorld.updateCamera();
-    }
-
-    // Three.js 3D 보드 엔진
-    const ThreeWorld = {
-      scene: null,
-      camera: null,
-      renderer: null,
-      tokens: [],
-      buildings: [],
-      zoom: 15.5,
-      angle: Math.PI / 4,
-      initialized: false,
-
-      getTileWorldPos(idx) {
-        // 16칸 사각형 트랙 (0..15)
-        const side = 4;
-        const step = 2.0;
-        const half = 3.0;
-        const s = Math.floor(idx / side);
-        const r = idx % side;
-        let x = 0, z = 0;
-        if (s === 0) { x = half - r * step; z = half; }
-        else if (s === 1) { x = -half; z = half - r * step; }
-        else if (s === 2) { x = -half + r * step; z = -half; }
-        else { x = half; z = -half + r * step; }
-        return { x, z };
-      },
-
-      init() {
-        const canvas = document.getElementById('marbleCanvas');
-        if (!canvas || typeof THREE === 'undefined') return;
-        this.scene = new THREE.Scene();
-        this.scene.background = new THREE.Color(0x090e1f);
-
-        const rect = canvas.getBoundingClientRect();
-        const w = Math.max(280, rect.width || 640);
-        const h = Math.max(240, rect.height || 420);
-
-        this.camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 120);
-        this.updateCamera();
-
-        this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-        this.renderer.setSize(w, h, false);
-
-        const ambient = new THREE.AmbientLight(0xffffff, 0.85);
-        this.scene.add(ambient);
-        const dir = new THREE.DirectionalLight(0xfff3c4, 0.9);
-        dir.position.set(8, 14, 10);
-        this.scene.add(dir);
-
-        // 중앙 보드 베이스
-        const base = new THREE.Mesh(
-          new THREE.BoxGeometry(9.6, 0.4, 9.6),
-          new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 })
-        );
-        base.position.y = -0.25;
-        this.scene.add(base);
-
-        // 16 타일
-        MARBLE_TILES.forEach((tile, idx) => {
-          const p = this.getTileWorldPos(idx);
-          const mesh = new THREE.Mesh(
-            new THREE.BoxGeometry(1.75, 0.2, 1.75),
-            new THREE.MeshStandardMaterial({ color: tile.color })
-          );
-          mesh.position.set(p.x, 0.05, p.z);
-          this.scene.add(mesh);
-        });
-
-        this.rebuildTokens();
-        this.initialized = true;
-        this.animate();
-      },
-
-      updateCamera() {
-        if (!this.camera) return;
-        this.camera.position.set(
-          Math.cos(this.angle) * this.zoom,
-          this.zoom * 0.78,
-          Math.sin(this.angle) * this.zoom
-        );
-        this.camera.lookAt(0, 0, 0);
-      },
-
-      resize() {
-        const canvas = document.getElementById('marbleCanvas');
-        if (!canvas || !this.renderer || !this.camera) return;
-        const rect = canvas.getBoundingClientRect();
-        const w = Math.max(280, rect.width || 640);
-        const h = Math.max(240, rect.height || 420);
-        this.camera.aspect = w / h;
-        this.camera.updateProjectionMatrix();
-        this.renderer.setSize(w, h, false);
-      },
-
-      rebuildTokens() {
-        if (!this.scene) return;
-        this.tokens.forEach(t => this.scene.remove(t));
-        this.tokens = [];
-        marbleState.players.forEach((p, i) => {
-          const mesh = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.35, 0.42, 0.8, 16),
-            new THREE.MeshStandardMaterial({ color: p.color })
-          );
-          const pos = this.getTileWorldPos(p.pos);
-          mesh.position.set(pos.x + (i - 1) * 0.25, 0.55, pos.z + (i % 2 === 0 ? 0.2 : -0.2));
-          this.scene.add(mesh);
-          this.tokens.push(mesh);
-        });
-      },
-
-      rebuildBuildings() {
-        if (!this.scene) return;
-        this.buildings.forEach(b => this.scene.remove(b));
-        this.buildings = [];
-        marbleState.players.forEach(p => {
-          p.props.forEach(tileIdx => {
-            const pos = this.getTileWorldPos(tileIdx);
-            const tower = new THREE.Mesh(
-              new THREE.BoxGeometry(0.55, 1.1, 0.55),
-              new THREE.MeshStandardMaterial({ color: p.color })
-            );
-            tower.position.set(pos.x, 0.7, pos.z);
-            this.scene.add(tower);
-            this.buildings.push(tower);
-          });
-        });
-      },
-
-      animateMove(pIdx, steps, done) {
-        const p = marbleState.players[pIdx];
-        if (!p) { done(); return; }
-        let rem = steps;
-        const stepOnce = () => {
-          if (rem <= 0) {
-            this.rebuildTokens();
-            done();
-            return;
-          }
-          const prevPos = p.pos;
-          p.pos = (p.pos + 1) % MARBLE_TILES.length;
-          if (prevPos > p.pos) {
-            p.cash += 200;
-            addMarbleLog(`🌟 ${p.name} 출발지 통과! +200만 월급`);
-          }
-          this.rebuildTokens();
-          rem--;
-          setTimeout(stepOnce, 160);
-        };
-        stepOnce();
-      },
-
-      animate() {
-        if (!this.renderer || !this.scene || !this.camera) return;
-        requestAnimationFrame(() => this.animate());
-        this.tokens.forEach((t, idx) => {
-          t.rotation.y += 0.03 + idx * 0.005;
-        });
-        this.renderer.render(this.scene, this.camera);
+      for (let s = 0; s < total; s++) {
+        const prev = marbleState.aiPos;
+        const next = (prev + 1) % MARBLE_TILES.length;
+        if (next === 0) {
+          marbleState.aiCash += 300;
+        }
+        marbleState.aiPos = next;
+        await ThreeWorld.hopPawnToTile('ai', next, 165);
       }
-    };
+
+      await resolveLandingTile('ai', marbleState.aiPos);
+
+      const aiTile = MARBLE_TILES[marbleState.aiPos];
+      const aiOwner = marbleState.owners[marbleState.aiPos];
+      const aiLv = marbleState.levels[marbleState.aiPos] || 0;
+      if (aiTile.type === 'city' && !aiOwner && marbleState.aiCash >= aiTile.price) {
+        marbleState.aiCash -= aiTile.price;
+        marbleState.owners[marbleState.aiPos] = 'ai';
+        marbleState.levels[marbleState.aiPos] = 1;
+        ThreeWorld.rebuildBuildingMesh(marbleState.aiPos);
+        ThreeWorld.spawnBurst(marbleState.aiPos, 0xf43f5e);
+        setMarbleLog(`🦊 AI가 ${aiTile.name}을(를) 매입했습니다!`);
+      } else if (aiTile.type === 'city' && aiOwner === 'ai' && aiLv < 3) {
+        const upCost = Math.round(aiTile.price * 0.65);
+        if (marbleState.aiCash >= upCost) {
+          marbleState.aiCash -= upCost;
+          marbleState.levels[marbleState.aiPos] = aiLv + 1;
+          ThreeWorld.rebuildBuildingMesh(marbleState.aiPos);
+          ThreeWorld.spawnBurst(marbleState.aiPos, 0xf43f5e);
+        }
+      }
+
+      marbleState.turn = 'player';
+      marbleState.rolledThisTurn = false;
+      renderMarbleHud();
+    }
 
     // =========================================================================
-    // 액션퍼즐 패밀리 (니편내편 + 피버)
+    // 3. 액션퍼즐 패밀리 (니편내편 + 삼단정리)
     // =========================================================================
     const puzzleState = {
+      subMode: 'side', // 'side' | 'match'
       score: 0,
       combo: 0,
-      fever: 0,
-      timeLeft: 25,
-      targetSide: 'left',
-      running: true,
-      shake: 0
+      timeLeft: 45,
+      queue: [], // side mode items: { side: 'left'|'right', emoji }
+      flyAnim: null,
+      grid: [], // match mode 6x6
+      selected: null,
+      particles: []
     };
+
+    function switchPuzzleSubMode(mode) {
+      puzzleState.subMode = mode;
+      document.getElementById('btnPuzzleSide').className =
+        `tactile-btn px-3 py-1.5 text-xs ${mode === 'side' ? 'bg-pink-500 text-white' : 'bg-slate-800 text-slate-200 border border-white/10'}`;
+      document.getElementById('btnPuzzleMatch').className =
+        `tactile-btn px-3 py-1.5 text-xs ${mode === 'match' ? 'bg-cyan-400 text-slate-950' : 'bg-slate-800 text-slate-200 border border-white/10'}`;
+      document.getElementById('puzzleSideControls').classList.toggle('hidden', mode !== 'side');
+      document.getElementById('puzzleMatchTip').classList.toggle('hidden', mode !== 'match');
+      startPuzzleFamilyRound();
+    }
 
     function startPuzzleFamilyRound() {
       puzzleState.score = 0;
       puzzleState.combo = 0;
-      puzzleState.fever = 0;
-      puzzleState.timeLeft = 25;
-      puzzleState.running = true;
-      puzzleState.targetSide = Math.random() < 0.5 ? 'left' : 'right';
+      puzzleState.timeLeft = 45;
+      puzzleState.flyAnim = null;
+      puzzleState.particles = [];
+      puzzleState.selected = null;
+
+      if (puzzleState.subMode === 'side') {
+        puzzleState.queue = Array.from({ length: 10 }, () => {
+          const isLeft = Math.random() < 0.5;
+          return {
+            side: isLeft ? 'left' : 'right',
+            emoji: isLeft ? '🐬' : '🔥'
+          };
+        });
+      } else {
+        const icons = ['🍓', '🍋', '🍇', '💎', '⭐'];
+        puzzleState.grid = Array.from({ length: 6 }, () =>
+          Array.from({ length: 6 }, () => icons[Math.floor(Math.random() * icons.length)])
+        );
+        clearInitialMatches();
+      }
+      updatePuzzleHud();
+    }
+
+    function clearInitialMatches() {
+      const icons = ['🍓', '🍋', '🍇', '💎', '⭐'];
+      for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 6; c++) {
+          while (
+            (c >= 2 && puzzleState.grid[r][c] === puzzleState.grid[r][c - 1] && puzzleState.grid[r][c] === puzzleState.grid[r][c - 2]) ||
+            (r >= 2 && puzzleState.grid[r][c] === puzzleState.grid[r - 1][c] && puzzleState.grid[r][c] === puzzleState.grid[r - 2][c])
+          ) {
+            puzzleState.grid[r][c] = icons[Math.floor(Math.random() * icons.length)];
+          }
+        }
+      }
+    }
+
+    function sortPuzzleSide(chosenSide) {
+      if (puzzleState.subMode !== 'side' || puzzleState.timeLeft <= 0 || !puzzleState.queue.length) return;
+      const front = puzzleState.queue[0];
+      const ok = front.side === chosenSide;
+      puzzleState.flyAnim = {
+        emoji: front.emoji,
+        targetSide: chosenSide,
+        ok,
+        t: 0
+      };
+      if (ok) {
+        puzzleState.combo += 1;
+        puzzleState.score += 100 + puzzleState.combo * 15;
+      } else {
+        puzzleState.combo = 0;
+        puzzleState.score = Math.max(0, puzzleState.score - 50);
+      }
+      puzzleState.queue.shift();
+      const nextLeft = Math.random() < 0.5;
+      puzzleState.queue.push({ side: nextLeft ? 'left' : 'right', emoji: nextLeft ? '🐬' : '🔥' });
       updatePuzzleHud();
     }
 
     function updatePuzzleHud() {
-      document.getElementById('pzScore').textContent = String(puzzleState.score);
-      document.getElementById('pzCombo').textContent = String(puzzleState.combo);
-      document.getElementById('pzFever').textContent = `${puzzleState.fever}%`;
-      document.getElementById('pzTime').textContent = `${Math.max(0, puzzleState.timeLeft).toFixed(1)}s`;
-      const box = document.getElementById('puzzleContainer');
-      if (box) box.classList.toggle('fever-bg', puzzleState.fever >= 100);
-    }
-
-    function sortPuzzleSide(side) {
-      if (!puzzleState.running) return;
-      const box = document.getElementById('puzzleContainer');
-      if (side === puzzleState.targetSide) {
-        puzzleState.combo += 1;
-        if (puzzleState.combo > appState.bestCombo) appState.bestCombo = puzzleState.combo;
-        const mult = puzzleState.fever >= 100 ? 3 : (1 + Math.floor(puzzleState.combo / 5));
-        puzzleState.score += 100 * mult;
-        puzzleState.fever = Math.min(100, puzzleState.fever + 20);
-        puzzleState.targetSide = Math.random() < 0.5 ? 'left' : 'right';
-      } else {
-        puzzleState.combo = 0;
-        puzzleState.fever = Math.max(0, puzzleState.fever - 25);
-        puzzleState.shake = 8;
-        if (box) {
-          box.classList.add('shake-hit');
-          setTimeout(() => box.classList.remove('shake-hit'), 320);
-        }
-      }
-      updatePuzzleHud();
+      document.getElementById('puzzleScore').textContent = puzzleState.score.toLocaleString();
+      document.getElementById('puzzleCombo').textContent = `${puzzleState.combo}x`;
+      document.getElementById('puzzleTime').textContent = `${Math.max(0, Math.ceil(puzzleState.timeLeft))}s`;
     }
 
     function initPuzzleFamilyCanvasEvents() {
       const canvas = document.getElementById('puzzleCanvas');
-      if (!canvas) return;
-      let startX = 0;
-      canvas.addEventListener('touchstart', (e) => {
-        if (e.touches.length) startX = e.touches[0].clientX;
-      }, { passive: true });
-      canvas.addEventListener('touchend', (e) => {
-        const endX = e.changedTouches[0]?.clientX ?? startX;
-        const dx = endX - startX;
-        if (Math.abs(dx) > 20) sortPuzzleSide(dx < 0 ? 'left' : 'right');
-        else {
-          const rect = canvas.getBoundingClientRect();
-          sortPuzzleSide(endX < rect.left + rect.width / 2 ? 'left' : 'right');
+      canvas.addEventListener('pointerdown', e => {
+        if (puzzleState.subMode !== 'match' || puzzleState.timeLeft <= 0) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width;
+        const y = (e.clientY - rect.top) / rect.height;
+
+        const boardSize = Math.min(rect.width * 0.78, rect.height * 0.82);
+        const startX = (rect.width - boardSize) / 2;
+        const startY = (rect.height - boardSize) / 2;
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+
+        if (px >= startX && px <= startX + boardSize && py >= startY && py <= startY + boardSize) {
+          const c = Math.floor(((px - startX) / boardSize) * 6);
+          const r = Math.floor(((py - startY) / boardSize) * 6);
+          if (!puzzleState.selected) {
+            puzzleState.selected = { r, c };
+          } else {
+            const dr = Math.abs(puzzleState.selected.r - r);
+            const dc = Math.abs(puzzleState.selected.c - c);
+            if (dr + dc === 1) {
+              swapAndCheckMatch(puzzleState.selected.r, puzzleState.selected.c, r, c);
+            }
+            puzzleState.selected = null;
+          }
+        } else {
+          // 바깥 좌/우 클릭으로도 니편내편 지원
+          if (x < 0.4) sortPuzzleSide('left');
+          else if (x > 0.6) sortPuzzleSide('right');
         }
       });
     }
 
+    function swapAndCheckMatch(r1, c1, r2, c2) {
+      const g = puzzleState.grid;
+      const tmp = g[r1][c1];
+      g[r1][c1] = g[r2][c2];
+      g[r2][c2] = tmp;
+
+      const matched = findMatchedCells(g);
+      if (matched.size === 0) {
+        g[r2][c2] = g[r1][c1];
+        g[r1][c1] = tmp;
+        puzzleState.combo = 0;
+        updatePuzzleHud();
+        return;
+      }
+
+      const icons = ['🍓', '🍋', '🍇', '💎', '⭐'];
+      puzzleState.combo += 1;
+      puzzleState.score += matched.size * 60 * Math.max(1, puzzleState.combo);
+      matched.forEach(key => {
+        const [rr, cc] = key.split(',').map(Number);
+        g[rr][cc] = icons[Math.floor(Math.random() * icons.length)];
+      });
+      updatePuzzleHud();
+    }
+
+    function findMatchedCells(g) {
+      const set = new Set();
+      for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 4; c++) {
+          if (g[r][c] === g[r][c + 1] && g[r][c] === g[r][c + 2]) {
+            set.add(`${r},${c}`); set.add(`${r},${c + 1}`); set.add(`${r},${c + 2}`);
+          }
+        }
+      }
+      for (let c = 0; c < 6; c++) {
+        for (let r = 0; r < 4; r++) {
+          if (g[r][c] === g[r + 1][c] && g[r][c] === g[r + 2][c]) {
+            set.add(`${r},${c}`); set.add(`${r + 1},${c}`); set.add(`${r + 2},${c}`);
+          }
+        }
+      }
+      return set;
+    }
+
     function runPuzzleFamilyLoop() {
       let last = performance.now();
-      const loop = (now) => {
-        const dt = Math.min(0.1, (now - last) / 1000);
+      function frame(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
-        if (puzzleState.running) {
-          puzzleState.timeLeft -= dt;
-          if (puzzleState.timeLeft <= 0) {
-            puzzleState.timeLeft = 0;
-            puzzleState.running = false;
-            appState.coins += Math.floor(puzzleState.score / 10);
-            refreshAllUI();
-          }
+
+        if (appState.activeTab === 'puzzle' && puzzleState.timeLeft > 0) {
+          puzzleState.timeLeft = Math.max(0, puzzleState.timeLeft - dt);
           updatePuzzleHud();
         }
-        const canvas = document.getElementById('puzzleCanvas');
-        if (canvas && canvas.offsetParent !== null) {
-          resizeCanvasToDisplay(canvas, 320);
-          const ctx = canvas.getContext('2d');
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          const w = canvas.width, h = canvas.height;
-          ctx.fillStyle = '#0f172a';
+
+        const c = document.getElementById('puzzleCanvas');
+        if (c && appState.activeTab === 'puzzle') {
+          const ctx = c.getContext('2d');
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = c.width / dpr;
+          const h = c.height / dpr;
+          ctx.save();
+          ctx.scale(dpr, dpr);
+
+          const bg = ctx.createLinearGradient(0, 0, 0, h);
+          bg.addColorStop(0, '#1e1b4b');
+          bg.addColorStop(1, '#0f172a');
+          ctx.fillStyle = bg;
           ctx.fillRect(0, 0, w, h);
 
-          // 좌/우 존
-          ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
-          ctx.fillRect(0, 0, w * 0.35, h);
-          ctx.fillStyle = 'rgba(244, 114, 182, 0.14)';
-          ctx.fillRect(w * 0.65, 0, w * 0.35, h);
-
-          const sp = getSpecies();
-          ctx.font = 'bold 20px sans-serif';
-          ctx.fillStyle = '#fde047';
-          ctx.fillText(`⬅️ 내 편 (${sp.emoji})`, 16, 36);
-          ctx.fillStyle = '#f9a8d4';
-          ctx.fillText('상대 편 (🦊) ➡️', w - 155, 36);
-
-          const activeEmoji = puzzleState.targetSide === 'left' ? sp.emoji : '🦊';
-          const jx = puzzleState.shake > 0 ? (Math.random() - 0.5) * puzzleState.shake : 0;
-          puzzleState.shake = Math.max(0, puzzleState.shake - 0.8);
-
-          ctx.font = '72px sans-serif';
+          const charEmoji = getCurrentChar().emoji;
+          ctx.font = '34px sans-serif';
           ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(activeEmoji, w / 2 + jx, h / 2);
-          ctx.textAlign = 'left';
+          ctx.fillText(charEmoji, w / 2, 46);
+
+          if (puzzleState.subMode === 'side') {
+            // 좌/우 존
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+            ctx.fillRect(14, 70, w * 0.28, h - 86);
+            ctx.fillStyle = 'rgba(244, 114, 182, 0.14)';
+            ctx.fillRect(w * 0.72 - 14, 70, w * 0.28, h - 86);
+
+            ctx.fillStyle = '#7dd3fc';
+            ctx.font = '900 16px Pretendard, sans-serif';
+            ctx.fillText('🐬 좌측', 14 + w * 0.14, 98);
+            ctx.fillStyle = '#f9a8d4';
+            ctx.fillText('🔥 우측', w * 0.86 - 14, 98);
+
+            // 대기 줄
+            puzzleState.queue.slice(0, 6).forEach((item, idx) => {
+              const y = h - 55 - idx * 44;
+              const scale = idx === 0 ? 1.2 : 0.92;
+              ctx.save();
+              ctx.translate(w / 2, y);
+              ctx.scale(scale, scale);
+              ctx.font = '30px sans-serif';
+              ctx.fillText(item.emoji, 0, 0);
+              ctx.restore();
+            });
+
+            if (puzzleState.flyAnim) {
+              puzzleState.flyAnim.t += dt * 4.5;
+              const f = puzzleState.flyAnim;
+              const tx = f.targetSide === 'left' ? w * 0.18 : w * 0.82;
+              const x = w / 2 + (tx - w / 2) * Math.min(1, f.t);
+              const y = h - 75 - Math.sin(Math.min(1, f.t) * Math.PI) * 55;
+              ctx.font = '34px sans-serif';
+              ctx.fillText(f.emoji, x, y);
+              if (f.t >= 1) puzzleState.flyAnim = null;
+            }
+          } else {
+            const size = Math.min(w * 0.78, h * 0.78);
+            const sx = (w - size) / 2;
+            const sy = (h - size) / 2 + 12;
+            const cell = size / 6;
+
+            for (let r = 0; r < 6; r++) {
+              for (let col = 0; col < 6; col++) {
+                const x = sx + col * cell;
+                const y = sy + r * cell;
+                const isSel = puzzleState.selected && puzzleState.selected.r === r && puzzleState.selected.c === col;
+                ctx.fillStyle = isSel ? 'rgba(251, 191, 36, 0.35)' : 'rgba(255, 255, 255, 0.06)';
+                ctx.strokeStyle = isSel ? '#fbbf24' : 'rgba(255, 255, 255, 0.14)';
+                ctx.lineWidth = isSel ? 2.5 : 1;
+                ctx.beginPath();
+                ctx.roundRect(x + 2, y + 2, cell - 4, cell - 4, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = `${Math.floor(cell * 0.56)}px sans-serif`;
+                ctx.textBaseline = 'middle';
+                ctx.fillText(puzzleState.grid[r][col], x + cell / 2, y + cell / 2 + 2);
+              }
+            }
+          }
+
+          if (puzzleState.timeLeft <= 0) {
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#fde047';
+            ctx.font = '900 26px Pretendard, sans-serif';
+            ctx.fillText(`ROUND OVER! 최종 ${puzzleState.score}점`, w / 2, h / 2);
+          }
+
+          ctx.restore();
         }
-        requestAnimationFrame(loop);
-      };
-      requestAnimationFrame(loop);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
     }
 
     // =========================================================================
-    // 스카이 레이싱
+    // 4. 스카이 레이싱 (3차선)
     // =========================================================================
     const racingState = {
-      lane: 1,
-      jumpY: 0,
-      jumpV: 0,
-      obstacles: [],
+      lane: 1, // 0, 1, 2
       score: 0,
-      dist: 0,
-      alive: true
+      speed: 240,
+      alive: true,
+      items: [], // { lane, y, kind: 'coin'|'rock' }
+      roadOffset: 0
     };
 
     function initRacingGame() {
       racingState.lane = 1;
-      racingState.jumpY = 0;
-      racingState.jumpV = 0;
-      racingState.obstacles = [];
       racingState.score = 0;
-      racingState.dist = 0;
+      racingState.speed = 240;
       racingState.alive = true;
-      document.getElementById('rcStatus').textContent = '주행 중';
+      racingState.items = [];
+      document.getElementById('racingStatus').textContent = '주행 중';
+      document.getElementById('racingStatus').className = 'text-base sm:text-lg font-black text-emerald-300';
+      updateRacingHud();
     }
 
-    function moveRacingLane(dir) {
+    function moveRacingLane(delta) {
       if (!racingState.alive) return;
-      racingState.lane = Math.max(0, Math.min(2, racingState.lane + dir));
+      racingState.lane = Math.max(0, Math.min(2, racingState.lane + delta));
     }
 
-    function jumpRacingCar() {
-      if (!racingState.alive || racingState.jumpY > 0) return;
-      racingState.jumpV = 9.5;
+    function updateRacingHud() {
+      document.getElementById('racingScore').textContent = Math.floor(racingState.score).toLocaleString();
+      document.getElementById('racingSpeed').textContent = `${Math.floor(racingState.speed * 0.5)} km/h`;
     }
 
     function runRacingLoop() {
+      let last = performance.now();
       let spawnTimer = 0;
-      const canvas = document.getElementById('racingCanvas');
-      let touchX = 0, touchY = 0;
-      if (canvas) {
-        canvas.addEventListener('touchstart', (e) => {
-          if (e.touches.length) {
-            touchX = e.touches[0].clientX;
-            touchY = e.touches[0].clientY;
-          }
-        }, { passive: true });
-        canvas.addEventListener('touchend', (e) => {
-          const ex = e.changedTouches[0]?.clientX ?? touchX;
-          const ey = e.changedTouches[0]?.clientY ?? touchY;
-          const dx = ex - touchX;
-          const dy = ey - touchY;
-          if (dy < -25) jumpRacingCar();
-          else if (Math.abs(dx) > 20) moveRacingLane(dx < 0 ? -1 : 1);
-          else jumpRacingCar();
-        });
-      }
+      function frame(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
 
-      const loop = () => {
-        if (canvas && canvas.offsetParent !== null) {
-          resizeCanvasToDisplay(canvas, 340);
-          const ctx = canvas.getContext('2d');
-          const w = canvas.width, h = canvas.height;
-          ctx.fillStyle = '#090d1e';
+        const c = document.getElementById('racingCanvas');
+        if (c && appState.activeTab === 'racing') {
+          if (racingState.alive) {
+            racingState.speed = Math.min(540, racingState.speed + dt * 10);
+            racingState.score += dt * racingState.speed * 0.12;
+            racingState.roadOffset = (racingState.roadOffset + racingState.speed * dt) % 60;
+
+            spawnTimer -= dt;
+            if (spawnTimer <= 0) {
+              spawnTimer = 0.58;
+              const lane = Math.floor(Math.random() * 3);
+              const kind = Math.random() < 0.42 ? 'coin' : 'rock';
+              racingState.items.push({ lane, y: -30, kind });
+            }
+
+            const rect = c.getBoundingClientRect();
+            const h = rect.height || 380;
+            const playerY = h - 72;
+
+            for (let i = racingState.items.length - 1; i >= 0; i--) {
+              const it = racingState.items[i];
+              it.y += racingState.speed * dt;
+              if (it.lane === racingState.lane && Math.abs(it.y - playerY) < 34) {
+                if (it.kind === 'coin') {
+                  racingState.score += 150;
+                  racingState.items.splice(i, 1);
+                  continue;
+                } else {
+                  racingState.alive = false;
+                  document.getElementById('racingStatus').textContent = '충돌!';
+                  document.getElementById('racingStatus').className = 'text-base sm:text-lg font-black text-rose-400';
+                }
+              }
+              if (it.y > h + 40) racingState.items.splice(i, 1);
+            }
+            updateRacingHud();
+          }
+
+          const ctx = c.getContext('2d');
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = c.width / dpr;
+          const h = c.height / dpr;
+          ctx.save();
+          ctx.scale(dpr, dpr);
+
+          ctx.fillStyle = '#0f172a';
           ctx.fillRect(0, 0, w, h);
 
-          // 3차선 도로
-          const roadW = Math.min(320, w * 0.72);
+          const roadW = Math.min(w * 0.72, 360);
           const roadX = (w - roadW) / 2;
           ctx.fillStyle = '#1e293b';
           ctx.fillRect(roadX, 0, roadW, h);
 
-          for (let i = 1; i < 3; i++) {
-            const lx = roadX + (roadW / 3) * i;
-            ctx.strokeStyle = 'rgba(255,255,255,0.25)';
-            ctx.setLineDash([14, 14]);
+          // 차선 구분선
+          const laneW = roadW / 3;
+          ctx.strokeStyle = 'rgba(248, 250, 252, 0.35)';
+          ctx.setLineDash([22, 22]);
+          ctx.lineDashOffset = -racingState.roadOffset;
+          ctx.lineWidth = 3;
+          for (let l = 1; l < 3; l++) {
             ctx.beginPath();
-            ctx.moveTo(lx, 0);
-            ctx.lineTo(lx, h);
+            ctx.moveTo(roadX + laneW * l, 0);
+            ctx.lineTo(roadX + laneW * l, h);
             ctx.stroke();
           }
           ctx.setLineDash([]);
 
-          if (racingState.alive) {
-            racingState.dist += 1;
-            racingState.score += 2;
-            if (racingState.jumpY > 0 || racingState.jumpV > 0) {
-              racingState.jumpY += racingState.jumpV;
-              racingState.jumpV -= 0.55;
-              if (racingState.jumpY <= 0) {
-                racingState.jumpY = 0;
-                racingState.jumpV = 0;
-              }
-            }
-            spawnTimer += 1;
-            if (spawnTimer > 55) {
-              spawnTimer = 0;
-              racingState.obstacles.push({
-                lane: Math.floor(Math.random() * 3),
-                y: -30
-              });
-            }
-            racingState.obstacles.forEach(ob => {
-              ob.y += 5.5;
-              if (ob.lane === racingState.lane && ob.y > h - 90 && ob.y < h - 40 && racingState.jumpY < 24) {
-                racingState.alive = false;
-                document.getElementById('rcStatus').textContent = '충돌!';
-              }
-            });
-            racingState.obstacles = racingState.obstacles.filter(ob => ob.y < h + 40);
-          }
-
-          racingState.obstacles.forEach(ob => {
-            const ox = roadX + (roadW / 3) * (ob.lane + 0.5);
-            ctx.font = '30px sans-serif';
+          // 아이템/장애물
+          racingState.items.forEach(it => {
+            const cx = roadX + laneW * (it.lane + 0.5);
+            ctx.font = '32px sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('🚧', ox, ob.y);
+            ctx.textBaseline = 'middle';
+            ctx.fillText(it.kind === 'coin' ? '🪙' : '🚧', cx, it.y);
           });
 
-          const px = roadX + (roadW / 3) * (racingState.lane + 0.5);
-          const py = h - 62 - racingState.jumpY;
+          // 내 캐릭터 차량
+          const px = roadX + laneW * (racingState.lane + 0.5);
+          const py = h - 72;
           ctx.font = '38px sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText('🏎️', px, py);
-          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(getCurrentChar().emoji, px, py);
 
-          document.getElementById('rcDist').textContent = `${racingState.dist}m`;
-          document.getElementById('rcScore').textContent = String(racingState.score);
+          if (!racingState.alive) {
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#fb7185';
+            ctx.font = '900 24px Pretendard, sans-serif';
+            ctx.fillText('CRASH! [다시 달리기]를 누르세요', w / 2, h / 2);
+          }
+
+          ctx.restore();
         }
-        requestAnimationFrame(loop);
-      };
-      requestAnimationFrame(loop);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
     }
 
     // =========================================================================
-    // 천국의 계단 · 길건너 · 플래피
+    // 5. 무한의 계단 / 길건너 친구들 / 플래피 버드
     // =========================================================================
     const arcadeState = {
-      mode: 'stairs',
+      mode: 'stairs', // 'stairs' | 'crossy' | 'flappy'
       score: 0,
+      best: { stairs: 0, crossy: 0, flappy: 0 },
       alive: true,
-      dir: 1,
-      birdY: 140,
-      birdV: 0,
+      // stairs
+      stairCol: 3, // 0..6
+      stairs: [], // array of { col, dir }
+      stairTimer: 1.0,
+      // crossy
+      crossyCol: 3, // 0..6
+      crossyRow: 0,
+      lanes: [],
+      // flappy
+      birdY: 160,
+      birdVy: 0,
       pipes: []
     };
 
@@ -1555,212 +1837,455 @@
       arcadeState.mode = mode;
       arcadeState.score = 0;
       arcadeState.alive = true;
-      arcadeState.dir = 1;
-      arcadeState.birdY = 140;
-      arcadeState.birdV = 0;
-      arcadeState.pipes = [{ x: 420, gapY: 130 }];
 
-      ['stairs', 'cross', 'flappy'].forEach(m => {
-        const b = document.getElementById('arcBtn' + m[0].toUpperCase() + m.slice(1));
-        if (b) {
-          b.className = m === mode
-            ? 'px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs sm:text-sm'
-            : 'px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-black text-xs sm:text-sm';
+      ['stairs', 'crossy', 'flappy'].forEach(m => {
+        const id = m === 'stairs' ? 'btnModeStairs' : m === 'crossy' ? 'btnModeCrossy' : 'btnModeFlappy';
+        const btn = document.getElementById(id);
+        if (btn) {
+          btn.className = `tactile-btn px-3 py-1.5 text-xs ${
+            m === mode ? 'bg-sky-400 text-slate-950' : 'bg-slate-800 text-slate-200 border border-white/10'
+          }`;
         }
       });
-      document.getElementById('arcStateText').textContent = '플레이 중';
-      document.getElementById('arcScore').textContent = '0';
+
+      if (mode === 'stairs') {
+        arcadeState.stairCol = 3;
+        arcadeState.stairTimer = 1.0;
+        arcadeState.stairs = [{ col: 3, dir: 0 }];
+        for (let i = 1; i < 18; i++) {
+          const prev = arcadeState.stairs[i - 1].col;
+          const goRight = prev <= 1 ? true : prev >= 5 ? false : Math.random() < 0.5;
+          const nextCol = prev + (goRight ? 1 : -1);
+          arcadeState.stairs.push({ col: nextCol, dir: goRight ? 1 : -1 });
+        }
+        document.getElementById('btnArcadeLeft').textContent = '⬅️ 좌측 계단 (←)';
+        document.getElementById('btnArcadeUp').textContent = '⬆️ 다음 계단';
+        document.getElementById('btnArcadeRight').textContent = '우측 계단 (→) ➡️';
+      } else if (mode === 'crossy') {
+        arcadeState.crossyCol = 3;
+        arcadeState.crossyRow = 0;
+        arcadeState.lanes = Array.from({ length: 12 }, (_, idx) => {
+          const isRoad = idx > 0 && idx % 2 === 1;
+          const dir = Math.random() < 0.5 ? 1 : -1;
+          const speed = (65 + Math.random() * 85) * dir;
+          const cars = isRoad
+            ? [
+                { x: Math.random() * 240, emoji: dir > 0 ? '🚕' : '🚙' },
+                { x: 260 + Math.random() * 220, emoji: dir > 0 ? '🚌' : '🚐' }
+              ]
+            : [];
+          return { isRoad, speed, cars };
+        });
+        document.getElementById('btnArcadeLeft').textContent = '⬅️ 좌 이동 (←)';
+        document.getElementById('btnArcadeUp').textContent = '⬆️ 전진 건너기 (↑)';
+        document.getElementById('btnArcadeRight').textContent = '우 이동 (→) ➡️';
+      } else {
+        arcadeState.birdY = 160;
+        arcadeState.birdVy = -260;
+        arcadeState.pipes = [];
+        document.getElementById('btnArcadeLeft').textContent = '⬅️ 날개짓';
+        document.getElementById('btnArcadeUp').textContent = '⬆️ 점프 플랩 (↑/Space)';
+        document.getElementById('btnArcadeRight').textContent = '날개짓 ➡️';
+      }
+
+      updateArcadeHud();
     }
 
-    function arcadeAction(action) {
-      if (!arcadeState.alive) return;
-      if (arcadeState.mode === 'stairs') {
-        if (action === 'left') arcadeState.dir *= -1;
-        arcadeState.score += 1;
-      } else if (arcadeState.mode === 'cross') {
-        arcadeState.score += 1;
-      } else {
-        arcadeState.birdV = -6.8;
-        arcadeState.score += 1;
+    function arcadeAction(dir) {
+      if (!arcadeState.alive) {
+        startArcadeMode(arcadeState.mode);
+        return;
       }
-      document.getElementById('arcScore').textContent = String(arcadeState.score);
+
+      if (arcadeState.mode === 'stairs') {
+        const nextStair = arcadeState.stairs[1];
+        if (!nextStair) return;
+        const delta = dir === 'left' ? -1 : dir === 'right' ? 1 : nextStair.dir;
+        const targetCol = arcadeState.stairCol + delta;
+        if (targetCol === nextStair.col) {
+          arcadeState.stairCol = targetCol;
+          arcadeState.score += 1;
+          arcadeState.stairTimer = Math.min(1.0, arcadeState.stairTimer + 0.16);
+          arcadeState.stairs.shift();
+          const lastCol = arcadeState.stairs[arcadeState.stairs.length - 1].col;
+          const goRight = lastCol <= 1 ? true : lastCol >= 5 ? false : Math.random() < 0.5;
+          arcadeState.stairs.push({ col: lastCol + (goRight ? 1 : -1), dir: goRight ? 1 : -1 });
+        } else {
+          arcadeState.alive = false;
+        }
+      } else if (arcadeState.mode === 'crossy') {
+        if (dir === 'left') arcadeState.crossyCol = Math.max(0, arcadeState.crossyCol - 1);
+        else if (dir === 'right') arcadeState.crossyCol = Math.min(6, arcadeState.crossyCol + 1);
+        else if (dir === 'up') {
+          arcadeState.crossyRow += 1;
+          arcadeState.score += 1;
+          const dirSign = Math.random() < 0.5 ? 1 : -1;
+          const isRoad = arcadeState.crossyRow % 2 === 1;
+          arcadeState.lanes.push({
+            isRoad,
+            speed: (75 + Math.random() * 85) * dirSign,
+            cars: isRoad
+              ? [
+                  { x: Math.random() * 240, emoji: dirSign > 0 ? '🚕' : '🚙' },
+                  { x: 260 + Math.random() * 200, emoji: dirSign > 0 ? '🚌' : '🚐' }
+                ]
+              : []
+          });
+        }
+      } else if (arcadeState.mode === 'flappy') {
+        arcadeState.birdVy = -290;
+      }
+
+      updateArcadeHud();
+    }
+
+    function updateArcadeHud() {
+      const m = arcadeState.mode;
+      if (arcadeState.score > arcadeState.best[m]) {
+        arcadeState.best[m] = arcadeState.score;
+      }
+      document.getElementById('arcadeScore').textContent = arcadeState.score.toLocaleString();
+      document.getElementById('arcadeBest').textContent = arcadeState.best[m].toLocaleString();
+      const stEl = document.getElementById('arcadeState');
+      stEl.textContent = arcadeState.alive ? '플레이 중' : '게임 오버';
+      stEl.className = `text-base sm:text-lg font-black ${arcadeState.alive ? 'text-sky-300' : 'text-rose-400'}`;
     }
 
     function runArcadeLoop() {
-      const canvas = document.getElementById('arcadeCanvas');
-      if (canvas) {
-        canvas.addEventListener('touchstart', (e) => {
-          if (!e.touches.length) return;
-          const rect = canvas.getBoundingClientRect();
-          const x = e.touches[0].clientX - rect.left;
-          arcadeAction(x < rect.width / 2 ? 'left' : 'right');
-        }, { passive: true });
-      }
+      let last = performance.now();
+      let pipeTimer = 0;
 
-      const loop = () => {
-        if (canvas && canvas.offsetParent !== null) {
-          resizeCanvasToDisplay(canvas, 330);
-          const ctx = canvas.getContext('2d');
-          const w = canvas.width, h = canvas.height;
-          ctx.fillStyle = '#081226';
-          ctx.fillRect(0, 0, w, h);
+      function frame(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
 
-          if (arcadeState.mode === 'flappy' && arcadeState.alive) {
-            arcadeState.birdV += 0.34;
-            arcadeState.birdY += arcadeState.birdV;
-            if (arcadeState.birdY < 16 || arcadeState.birdY > h - 16) {
-              arcadeState.alive = false;
-              document.getElementById('arcStateText').textContent = '게임 오버';
-            }
-            arcadeState.pipes.forEach(p => {
-              p.x -= 3;
-              if (p.x < 90 && p.x > 40 && Math.abs(arcadeState.birdY - p.gapY) > 48) {
+        const c = document.getElementById('arcadeCanvas');
+        if (c && appState.activeTab === 'arcade') {
+          const rect = c.getBoundingClientRect();
+          const w = rect.width || 600;
+          const h = rect.height || 380;
+
+          if (arcadeState.alive) {
+            if (arcadeState.mode === 'stairs' && arcadeState.score > 0) {
+              arcadeState.stairTimer -= dt * 0.24;
+              if (arcadeState.stairTimer <= 0) {
                 arcadeState.alive = false;
-                document.getElementById('arcStateText').textContent = '게임 오버';
+                updateArcadeHud();
               }
-            });
-            if (arcadeState.pipes[arcadeState.pipes.length - 1]?.x < w - 180) {
-              arcadeState.pipes.push({ x: w + 40, gapY: 70 + Math.random() * (h - 140) });
+            } else if (arcadeState.mode === 'crossy') {
+              const colW = w / 7;
+              const playerX = colW * (arcadeState.crossyCol + 0.5);
+              arcadeState.lanes.forEach((lane, idx) => {
+                if (!lane.isRoad) return;
+                lane.cars.forEach(car => {
+                  car.x += lane.speed * dt;
+                  if (car.x > w + 50) car.x = -50;
+                  if (car.x < -50) car.x = w + 50;
+                  if (idx === 1 && Math.abs(car.x - playerX) < colW * 0.45) {
+                    arcadeState.alive = false;
+                    updateArcadeHud();
+                  }
+                });
+              });
+            } else if (arcadeState.mode === 'flappy') {
+              arcadeState.birdVy += 780 * dt;
+              arcadeState.birdY += arcadeState.birdVy * dt;
+              if (arcadeState.birdY < 16 || arcadeState.birdY > h - 24) {
+                arcadeState.alive = false;
+                updateArcadeHud();
+              }
+              pipeTimer -= dt;
+              if (pipeTimer <= 0) {
+                pipeTimer = 1.45;
+                const gapH = 122;
+                const topH = Math.max(36, Math.min(h - gapH - 48, 50 + Math.random() * (h - gapH - 110)));
+                arcadeState.pipes.push({ x: w + 30, topH, gapH, passed: false });
+              }
+              const birdX = Math.min(130, w * 0.26);
+              for (let i = arcadeState.pipes.length - 1; i >= 0; i--) {
+                const p = arcadeState.pipes[i];
+                p.x -= 175 * dt;
+                const hitX = Math.abs(p.x - birdX) < 28;
+                const hitY = arcadeState.birdY < p.topH || arcadeState.birdY > p.topH + p.gapH;
+                if (hitX && hitY) {
+                  arcadeState.alive = false;
+                  updateArcadeHud();
+                }
+                if (!p.passed && p.x < birdX) {
+                  p.passed = true;
+                  arcadeState.score += 1;
+                  updateArcadeHud();
+                }
+                if (p.x < -60) arcadeState.pipes.splice(i, 1);
+              }
             }
-            arcadeState.pipes = arcadeState.pipes.filter(p => p.x > -50);
-            ctx.fillStyle = '#34d399';
-            arcadeState.pipes.forEach(p => {
-              ctx.fillRect(p.x, 0, 36, p.gapY - 50);
-              ctx.fillRect(p.x, p.gapY + 50, 36, h - (p.gapY + 50));
-            });
-            ctx.font = '32px sans-serif';
-            ctx.fillText('🐦', 56, arcadeState.birdY + 10);
-          } else {
-            // 계단 / 길건너 시각 연출
-            const sp = getSpecies();
-            for (let i = 0; i < 6; i++) {
-              const sx = w * 0.25 + i * 48;
-              const sy = h - 55 - i * 36;
-              ctx.fillStyle = i % 2 === 0 ? '#fbbf24' : '#38bdf8';
-              ctx.fillRect(sx, sy, 46, 12);
-            }
-            ctx.font = '36px sans-serif';
-            ctx.fillText(sp.emoji, w * 0.45 + (arcadeState.dir > 0 ? 14 : -14), h * 0.55);
           }
+
+          const ctx = c.getContext('2d');
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          ctx.save();
+          ctx.scale(dpr, dpr);
+
+          const emoji = getCurrentChar().emoji;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          if (arcadeState.mode === 'stairs') {
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, w, h);
+
+            // 시간 바
+            ctx.fillStyle = 'rgba(255,255,255,0.12)';
+            ctx.fillRect(20, 14, w - 40, 10);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(20, 14, (w - 40) * Math.max(0, arcadeState.stairTimer), 10);
+
+            const colW = w / 7;
+            const baseY = h - 75;
+            arcadeState.stairs.slice(0, 8).forEach((st, idx) => {
+              const x = colW * st.col + 8;
+              const y = baseY - idx * 42;
+              ctx.fillStyle = idx === 0 ? '#fbbf24' : '#334155';
+              ctx.beginPath();
+              ctx.roundRect(x, y, colW - 16, 16, 6);
+              ctx.fill();
+            });
+
+            ctx.font = '34px sans-serif';
+            ctx.fillText(emoji, colW * (arcadeState.stairCol + 0.5), baseY - 22);
+          } else if (arcadeState.mode === 'crossy') {
+            const laneH = h / 7;
+            const colW = w / 7;
+            for (let r = 0; r < 7; r++) {
+              const lane = arcadeState.lanes[r] || { isRoad: false, cars: [] };
+              const yTop = h - (r + 1) * laneH;
+              ctx.fillStyle = lane.isRoad ? '#1e293b' : '#14532d';
+              ctx.fillRect(0, yTop, w, laneH);
+              if (lane.isRoad) {
+                lane.cars.forEach(car => {
+                  ctx.font = '28px sans-serif';
+                  ctx.fillText(car.emoji, car.x, yTop + laneH / 2);
+                });
+              }
+            }
+            ctx.font = '34px sans-serif';
+            ctx.fillText(emoji, colW * (arcadeState.crossyCol + 0.5), h - laneH * 1.5);
+          } else {
+            const sky = ctx.createLinearGradient(0, 0, 0, h);
+            sky.addColorStop(0, '#0284c7');
+            sky.addColorStop(1, '#7dd3fc');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.fillStyle = '#16a34a';
+            ctx.fillRect(0, h - 18, w, 18);
+
+            arcadeState.pipes.forEach(p => {
+              ctx.fillStyle = '#22c55e';
+              ctx.fillRect(p.x - 24, 0, 48, p.topH);
+              ctx.fillRect(p.x - 24, p.topH + p.gapH, 48, h - (p.topH + p.gapH) - 18);
+              ctx.fillStyle = '#15803d';
+              ctx.fillRect(p.x - 28, p.topH - 14, 56, 14);
+              ctx.fillRect(p.x - 28, p.topH + p.gapH, 56, 14);
+            });
+
+            const birdX = Math.min(130, w * 0.26);
+            ctx.font = '34px sans-serif';
+            ctx.fillText(emoji, birdX, arcadeState.birdY);
+          }
+
+          if (!arcadeState.alive) {
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#fde047';
+            ctx.font = '900 22px Pretendard, sans-serif';
+            ctx.fillText('GAME OVER — 아무 키나 눌러 재시작', w / 2, h / 2);
+          }
+
+          ctx.restore();
         }
-        requestAnimationFrame(loop);
-      };
-      requestAnimationFrame(loop);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
     }
 
     // =========================================================================
-    // 루미큐브
+    // 6. 루미큐브
     // =========================================================================
+    const RUMMI_COLORS = [
+      { id: 'R', hex: '#ef4444', label: '빨강' },
+      { id: 'B', hex: '#3b82f6', label: '파랑' },
+      { id: 'Y', hex: '#eab308', label: '노랑' },
+      { id: 'K', hex: '#a855f7', label: '퍼플' }
+    ];
+
     const rummiState = {
+      pool: [],
       hand: [],
-      table: [],
-      selected: []
+      aiHand: [],
+      melds: [], // array of tile arrays
+      selectedIds: new Set()
     };
 
     function initRummikubGame() {
-      const colors = ['text-rose-400', 'text-sky-400', 'text-amber-300', 'text-emerald-400'];
-      const pool = [];
-      for (let n = 1; n <= 10; n++) {
-        colors.forEach((c, ci) => {
-          pool.push({ id: `${n}_${ci}_${Math.random().toString(36).slice(2, 5)}`, num: n, colorClass: c });
-        });
+      const deck = [];
+      let uid = 1;
+      RUMMI_COLORS.forEach(col => {
+        for (let num = 1; num <= 10; num++) {
+          deck.push({ id: `t${uid++}`, color: col.id, hex: col.hex, num });
+        }
+      });
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
       }
-      pool.sort(() => Math.random() - 0.5);
-      rummiState.hand = pool.splice(0, 10);
-      rummiState.table = [];
-      rummiState.selected = [];
+      rummiState.hand = deck.splice(0, 10).sort((a, b) => a.num - b.num);
+      rummiState.aiHand = deck.splice(0, 10);
+      rummiState.pool = deck;
+      rummiState.melds = [];
+      rummiState.selectedIds.clear();
+      document.getElementById('rummiStatus').textContent = '같은 숫자(3~4장) 또는 같은 색 연속 숫자(3장 이상)를 선택해 제출하세요!';
       renderRummiUI();
     }
 
-    function toggleRummiSelect(id) {
-      const idx = rummiState.selected.indexOf(id);
-      if (idx >= 0) rummiState.selected.splice(idx, 1);
-      else rummiState.selected.push(id);
+    function isValidRummiSet(tiles) {
+      if (!Array.isArray(tiles) || tiles.length < 3) return false;
+      const allSameNum = tiles.every(t => t.num === tiles[0].num);
+      const uniqueColors = new Set(tiles.map(t => t.color));
+      if (allSameNum && uniqueColors.size === tiles.length && tiles.length <= 4) {
+        return true;
+      }
+      const allSameColor = tiles.every(t => t.color === tiles[0].color);
+      if (allSameColor) {
+        const sorted = [...tiles].sort((a, b) => a.num - b.num);
+        for (let i = 1; i < sorted.length; i++) {
+          if (sorted[i].num !== sorted[i - 1].num + 1) return false;
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function toggleRummiTile(id) {
+      if (rummiState.selectedIds.has(id)) rummiState.selectedIds.delete(id);
+      else rummiState.selectedIds.add(id);
       renderRummiUI();
     }
 
-    function playSelectedRummiTiles() {
-      if (rummiState.selected.length < 3) {
-        showToast('3장 이상 선택해 주세요!');
+    function clearRummiSelection() {
+      rummiState.selectedIds.clear();
+      renderRummiUI();
+    }
+
+    function submitSelectedRummiTiles() {
+      const chosen = rummiState.hand.filter(t => rummiState.selectedIds.has(t.id));
+      if (!isValidRummiSet(chosen)) {
+        document.getElementById('rummiStatus').textContent = '❌ 유효하지 않은 조합입니다! 같은 숫자(다른 색) 또는 같은 색 연속 숫자 3장 이상을 고르세요.';
         return;
       }
-      const chosen = rummiState.hand.filter(t => rummiState.selected.includes(t.id));
-      rummiState.hand = rummiState.hand.filter(t => !rummiState.selected.includes(t.id));
-      rummiState.table.push(...chosen);
-      rummiState.selected = [];
+      rummiState.melds.push(chosen.sort((a, b) => a.num - b.num));
+      rummiState.hand = rummiState.hand.filter(t => !rummiState.selectedIds.has(t.id));
+      rummiState.selectedIds.clear();
+
+      if (rummiState.hand.length === 0) {
+        document.getElementById('rummiStatus').textContent = '🎉 손패를 모두 내려놓아 승리했습니다!';
+        renderRummiUI();
+        return;
+      }
+
+      document.getElementById('rummiStatus').textContent = '✅ 조합 제출 완료! 다음 턴을 진행하세요.';
       renderRummiUI();
-      showToast(`${chosen.length}장 테이블에 제출 완료!`);
     }
 
     function drawRummiTile() {
-      const colors = ['text-rose-400', 'text-sky-400', 'text-amber-300', 'text-emerald-400'];
-      const num = Math.floor(Math.random() * 10) + 1;
-      const colorClass = colors[Math.floor(Math.random() * colors.length)];
-      rummiState.hand.push({ id: 'd_' + Date.now() + '_' + Math.random(), num, colorClass });
+      if (rummiState.pool.length === 0) {
+        document.getElementById('rummiStatus').textContent = '남은 타일 더미가 없습니다.';
+        return;
+      }
+      const tile = rummiState.pool.pop();
+      rummiState.hand.push(tile);
+      rummiState.hand.sort((a, b) => a.num - b.num);
+      document.getElementById('rummiStatus').textContent = `🃏 타일 ${tile.num}을(를) 뽑았습니다.`;
       renderRummiUI();
     }
 
+    function renderRummiTileBadge(tile, isSelected, onClick) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `w-11 h-14 rounded-xl bg-slate-100 text-slate-950 font-black flex flex-col items-center justify-center shadow-md border-2 transition ${
+        isSelected ? '-translate-y-2 border-amber-400 ring-2 ring-amber-300' : 'border-slate-300'
+      }`;
+      btn.style.color = tile.hex;
+      btn.innerHTML = `<span class="text-base leading-none">${tile.num}</span><span class="text-[10px] opacity-75">${tile.color}</span>`;
+      if (onClick) btn.onclick = onClick;
+      return btn;
+    }
+
     function renderRummiUI() {
-      const tArea = document.getElementById('rummiTableArea');
-      const hArea = document.getElementById('rummiHandArea');
-      if (tArea) {
-        tArea.innerHTML = rummiState.table.length
-          ? rummiState.table.map(t => `<div class="px-3 py-2 rounded-xl bg-slate-900 border border-white/15 font-black ${t.colorClass}">${t.num}</div>`).join('')
-          : `<div class="text-xs text-slate-500">아직 내려놓은 타일이 없습니다.</div>`;
+      document.getElementById('rummiHandCount').textContent = rummiState.hand.length;
+      document.getElementById('rummiAiCount').textContent = rummiState.aiHand.length;
+      document.getElementById('rummiPoolCount').textContent = rummiState.pool.length;
+
+      const tableArea = document.getElementById('rummiTableArea');
+      tableArea.innerHTML = '';
+      if (rummiState.melds.length === 0) {
+        tableArea.innerHTML = '<span class="text-xs text-emerald-200/60">아직 내려놓은 조합이 없습니다.</span>';
+      } else {
+        rummiState.melds.forEach(meld => {
+          const box = document.createElement('div');
+          box.className = 'flex items-center gap-1 p-1.5 rounded-xl bg-slate-950/60 border border-emerald-400/25';
+          meld.forEach(t => box.appendChild(renderRummiTileBadge(t, false, null)));
+          tableArea.appendChild(box);
+        });
       }
-      if (hArea) {
-        hArea.innerHTML = rummiState.hand.map(t => {
-          const sel = rummiState.selected.includes(t.id);
-          return `<button type="button" onclick="toggleRummiSelect('${t.id}')" class="px-3.5 py-2.5 rounded-xl border font-black text-base ${t.colorClass} ${sel ? 'bg-amber-400/25 border-amber-300 -translate-y-1' : 'bg-slate-900 border-slate-700'}">${t.num}</button>`;
-        }).join('');
-      }
+
+      const handArea = document.getElementById('rummiHandArea');
+      handArea.innerHTML = '';
+      rummiState.hand.forEach(tile => {
+        handArea.appendChild(
+          renderRummiTileBadge(tile, rummiState.selectedIds.has(tile.id), () => toggleRummiTile(tile.id))
+        );
+      });
     }
 
     // =========================================================================
-    // 키보드 & 초기 부팅
+    // 7. 전역 키보드 단축키 & 부팅
     // =========================================================================
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') {
-        if (!document.getElementById('section-puzzle').classList.contains('hidden')) sortPuzzleSide('left');
-        else if (!document.getElementById('section-racing').classList.contains('hidden')) moveRacingLane(-1);
-        else if (!document.getElementById('section-arcade').classList.contains('hidden')) arcadeAction('left');
-      } else if (e.key === 'ArrowRight') {
-        if (!document.getElementById('section-puzzle').classList.contains('hidden')) sortPuzzleSide('right');
-        else if (!document.getElementById('section-racing').classList.contains('hidden')) moveRacingLane(1);
-        else if (!document.getElementById('section-arcade').classList.contains('hidden')) arcadeAction('right');
-      } else if (e.key === ' ' || e.key === 'ArrowUp') {
-        if (!document.getElementById('section-racing').classList.contains('hidden')) {
+    window.addEventListener('keydown', e => {
+      if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+      if (appState.activeTab === 'puzzle' && puzzleState.subMode === 'side') {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') sortPuzzleSide('left');
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') sortPuzzleSide('right');
+      } else if (appState.activeTab === 'racing') {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveRacingLane(-1);
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveRacingLane(1);
+      } else if (appState.activeTab === 'arcade') {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') arcadeAction('left');
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') arcadeAction('right');
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.code === 'Space') {
           e.preventDefault();
-          jumpRacingCar();
-        } else if (!document.getElementById('section-arcade').classList.contains('hidden')) {
-          e.preventDefault();
-          arcadeAction('right');
+          arcadeAction('up');
         }
       }
-    });
-
-    window.addEventListener('resize', () => {
-      ThreeWorld.resize();
     });
 
     window.addEventListener('DOMContentLoaded', () => {
       try {
-        const params = new URLSearchParams(window.location.search);
-        const urlRoom = params.get('room');
-        connectRoomChannel(urlRoom || 'SKY777');
+        renderGateCharGrid();
+        syncSelfMemberProfile();
+        refreshAllUI();
         ThreeWorld.init();
         startPuzzleFamilyRound();
         initPuzzleFamilyCanvasEvents();
-        runPuzzleFamilyLoop();
         initRacingGame();
-        runRacingLoop();
         startArcadeMode('stairs');
-        runArcadeLoop();
         initRummikubGame();
-        renderStudioUI();
-        refreshAllUI();
+        runPuzzleFamilyLoop();
+        runRacingLoop();
+        runArcadeLoop();
       } catch (err) {
-        console.warn('Init error:', err);
+        console.error('Initialization error:', err);
       }
     });
   </script>
