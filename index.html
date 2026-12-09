@@ -6,6 +6,123 @@
   <title>SKY PARTY ROYAL — 3D 보드 & 미니게임 아케이드</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
+    const initToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+    const roomSyncBridge = {
+      db: null,
+      auth: null,
+      user: null,
+      unsubMembers: null,
+      unsubMessages: null,
+      clientId: 'guest-' + Math.random().toString(36).slice(2, 9)
+    };
+
+    async function initRoomFirebase() {
+      try {
+        if (!rawConfig) return;
+        const firebaseConfig = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        if (initToken) {
+          await signInWithCustomToken(auth, initToken);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        roomSyncBridge.db = db;
+        roomSyncBridge.auth = auth;
+        roomSyncBridge.user = auth.currentUser;
+        roomSyncBridge.clientId = roomSyncBridge.user?.uid || roomSyncBridge.clientId;
+
+        if (typeof window.bindRoomRealtimeListeners === 'function') {
+          window.bindRoomRealtimeListeners();
+        }
+      } catch (err) {
+        console.warn('Room sync fallback mode:', err);
+      }
+    }
+
+    window.bindRoomRealtimeListeners = function () {
+      const db = roomSyncBridge.db;
+      const user = roomSyncBridge.user;
+      if (!db || !user || typeof window.appState === 'undefined') return;
+
+      if (roomSyncBridge.unsubMembers) roomSyncBridge.unsubMembers();
+      if (roomSyncBridge.unsubMessages) roomSyncBridge.unsubMessages();
+
+      const roomCode = window.appState.roomCode || 'ROYAL7';
+      const ch = typeof window.getCurrentChar === 'function'
+        ? window.getCurrentChar()
+        : { name: '스카이 버니', emoji: '🐰' };
+
+      const membersCol = collection(db, 'artifacts', appId, 'public', 'data', `room_${roomCode}_members`);
+      const messagesCol = collection(db, 'artifacts', appId, 'public', 'data', `room_${roomCode}_messages`);
+
+      setDoc(
+        doc(membersCol, roomSyncBridge.clientId),
+        {
+          uid: roomSyncBridge.clientId,
+          name: ch.name,
+          emoji: ch.emoji,
+          updatedAt: Date.now()
+        },
+        { merge: true }
+      ).catch(() => {});
+
+      roomSyncBridge.unsubMembers = onSnapshot(
+        membersCol,
+        snap => {
+          const members = [];
+          snap.forEach(d => members.push({ id: d.id, ...d.data() }));
+          members.sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0));
+          if (typeof window.renderSyncedMembers === 'function') {
+            window.renderSyncedMembers(members, roomSyncBridge.clientId);
+          }
+        },
+        err => console.warn('Members snapshot error:', err)
+      );
+
+      roomSyncBridge.unsubMessages = onSnapshot(
+        messagesCol,
+        snap => {
+          const list = [];
+          snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+          list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          if (typeof window.renderSyncedMessages === 'function') {
+            window.renderSyncedMessages(list);
+          }
+        },
+        err => console.warn('Messages snapshot error:', err)
+      );
+    };
+
+    window.pushRoomChatMessage = async function (msgObj) {
+      const db = roomSyncBridge.db;
+      const user = roomSyncBridge.user;
+      if (!db || !user || typeof window.appState === 'undefined') return false;
+      const roomCode = window.appState.roomCode || 'ROYAL7';
+      const messagesCol = collection(db, 'artifacts', appId, 'public', 'data', `room_${roomCode}_messages`);
+      const msgId = `msg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      await setDoc(doc(messagesCol, msgId), {
+        sender: msgObj.sender,
+        emoji: msgObj.emoji,
+        text: msgObj.text,
+        createdAt: Date.now()
+      });
+      return true;
+    };
+
+    initRoomFirebase();
+  </script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@500;700;800;900&display=swap');
 
@@ -551,30 +668,49 @@
       const ch = getCurrentChar();
       document.getElementById('playerAvatarBadge').textContent = ch.emoji;
       document.getElementById('roomBadge').textContent = `#${appState.roomCode}`;
-      const list = document.getElementById('partyMemberList');
-      list.innerHTML = `
-        <div class="flex items-center justify-between p-2 rounded-xl bg-slate-950/60 border border-sky-400/25">
-          <div class="flex items-center gap-2">
-            <span class="text-lg">${ch.emoji}</span>
-            <div>
-              <div class="font-extrabold text-white">${ch.name} <span class="text-[10px] text-sky-300">(나)</span></div>
-              <div class="text-[11px] text-slate-400">준비 완료</div>
-            </div>
-          </div>
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-        </div>
-        <div class="flex items-center justify-between p-2 rounded-xl bg-slate-950/60 border border-rose-400/25">
-          <div class="flex items-center gap-2">
-            <span class="text-lg">🦊</span>
-            <div>
-              <div class="font-extrabold text-white">라이벌 AI</div>
-              <div class="text-[11px] text-slate-400">대전 중</div>
-            </div>
-          </div>
-          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-        </div>
-      `;
+      renderSyncedMembers(
+        [
+          { id: 'self', name: ch.name, emoji: ch.emoji, isSelf: true },
+          { id: 'ai', name: '라이벌 AI', emoji: '🦊', isAi: true }
+        ],
+        'self'
+      );
+      if (typeof window.bindRoomRealtimeListeners === 'function') {
+        window.bindRoomRealtimeListeners();
+      }
     }
+
+    window.renderSyncedMembers = function (members, selfId) {
+      const list = document.getElementById('partyMemberList');
+      if (!list) return;
+      const rows = [...members];
+      const hasAi = rows.some(m => m.isAi);
+      if (!hasAi) {
+        rows.push({ id: 'ai-rival', name: '라이벌 AI', emoji: '🦊', isAi: true });
+      }
+      list.innerHTML = rows
+        .map(m => {
+          const isMe = m.id === selfId || m.isSelf;
+          const borderClass = m.isAi ? 'border-rose-400/25' : 'border-sky-400/25';
+          const dotClass = m.isAi ? 'bg-amber-400' : 'bg-emerald-400';
+          const statusText = m.isAi ? '대전 중' : '방 접속 중';
+          return `
+            <div class="flex items-center justify-between p-2 rounded-xl bg-slate-950/60 border ${borderClass}">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">${m.emoji || '🐰'}</span>
+                <div>
+                  <div class="font-extrabold text-white">${m.name || '플레이어'} ${
+                    isMe ? '<span class="text-[10px] text-sky-300">(나)</span>' : ''
+                  }</div>
+                  <div class="text-[11px] text-slate-400">${statusText}</div>
+                </div>
+              </div>
+              <span class="w-2 h-2 rounded-full ${dotClass}"></span>
+            </div>
+          `;
+        })
+        .join('');
+    };
 
     function joinOrCopyRoom() {
       const input = document.getElementById('roomCodeInput');
@@ -582,11 +718,27 @@
       input.value = code;
       appState.roomCode = code;
       syncSelfMemberProfile();
+      if (typeof window.bindRoomRealtimeListeners === 'function') {
+        window.bindRoomRealtimeListeners();
+      }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(code).catch(() => {});
       }
       showToast(`방 코드 #${code} 동기화 및 복사 완료!`);
     }
+
+    window.renderSyncedMessages = function (list) {
+      if (!Array.isArray(list) || list.length === 0) {
+        renderChat();
+        return;
+      }
+      appState.messages = list.map(m => ({
+        sender: m.sender || '플레이어',
+        emoji: m.emoji || '🐰',
+        text: m.text || ''
+      }));
+      renderChat();
+    };
 
     function renderChat() {
       const box = document.getElementById('chatMessages');
@@ -599,52 +751,36 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    function sendChatMessage(e) {
+    async function sendChatMessage(e) {
       e.preventDefault();
       const input = document.getElementById('chatInput');
       const txt = input.value.trim();
       if (!txt) return;
       const ch = getCurrentChar();
-      appState.messages.push({ sender: ch.name, emoji: ch.emoji, text: txt });
+      const newMsg = { sender: ch.name, emoji: ch.emoji, text: txt };
       input.value = '';
-      renderChat();
 
-      setTimeout(() => {
-        const replies = [
-          '이번 판은 내가 이길 것 같은데?! 😎',
-          '건설 업그레이드 타이밍 노려보세요!',
-          '오, 콤보 대박인데요?! 👏',
-          '한 판 더 가자구요!'
-        ];
-        appState.messages.push({
-          sender: '라이벌 AI',
-          emoji: '🦊',
-          text: replies[Math.floor(Math.random() * replies.length)]
-        });
+      const synced = typeof window.pushRoomChatMessage === 'function'
+        ? await window.pushRoomChatMessage(newMsg)
+        : false;
+
+      if (!synced) {
+        appState.messages.push(newMsg);
         renderChat();
-      }, 650);
-    }
-
-    function switchTab(tabName) {
-      appState.activeTab = tabName;
-      const tabs = ['marble', 'puzzle', 'racing', 'arcade', 'rummi'];
-      tabs.forEach(t => {
-        const btn = document.getElementById(`tab-${t}`);
-        const panel = document.getElementById(`panel-${t}`);
-        if (btn) btn.classList.toggle('active', t === tabName);
-        if (panel) panel.classList.toggle('hidden', t !== tabName);
-      });
-
-      if (tabName === 'marble') {
-        ThreeWorld.onResize();
-      } else if (tabName === 'puzzle') {
-        resizeCanvasToWrap('puzzleCanvas');
-      } else if (tabName === 'racing') {
-        resizeCanvasToWrap('racingCanvas');
-      } else if (tabName === 'arcade') {
-        resizeCanvasToWrap('arcadeCanvas');
-      } else if (tabName === 'rummi') {
-        renderRummiUI();
+        setTimeout(() => {
+          const replies = [
+            '이번 판은 내가 이길 것 같은데?! 😎',
+            '건설 업그레이드 타이밍 노려보세요!',
+            '오, 콤보 대박인데요?! 👏',
+            '한 판 더 가자구요!'
+          ];
+          appState.messages.push({
+            sender: '라이벌 AI',
+            emoji: '🦊',
+            text: replies[Math.floor(Math.random() * replies.length)]
+          });
+          renderChat();
+        }, 650);
       }
     }
 
